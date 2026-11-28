@@ -1,0 +1,2245 @@
+[gd_scene format=3 uid="uid://3v3jgwh7h583"]
+
+[ext_resource type="PackedScene" uid="uid://dbr1sp4btk6m1" path="res://assets/chap 3/asset 1/wooden_stairs_5_mb.glb" id="1_8r4gc"]
+[ext_resource type="PackedScene" uid="uid://b8cs4ibcoyh7w" path="res://assets/chap 3/asset 2/door.glb" id="2_op21a"]
+[ext_resource type="PackedScene" uid="uid://sn5ttkiitkse" path="res://assets/chap 3/asset 2/antique_table.glb" id="3_5qce3"]
+[ext_resource type="PackedScene" uid="uid://bjch47rwk2w4s" path="res://assets/chap 3/asset 2/lowpoly_cardboard_box.glb" id="4_ndcb8"]
+[ext_resource type="PackedScene" uid="uid://bkuxdvw1fmspe" path="res://assets/chap 3/asset 2/flower_vase.glb" id="5_s7kbh"]
+[ext_resource type="PackedScene" uid="uid://nvoa7nvp7y1j" path="res://assets/chap 3/asset 2/reception_desk.glb" id="6_bwm73"]
+[ext_resource type="PackedScene" uid="uid://bcuwdpiggxuho" path="res://assets/chap 3/asset 2/sofa_chair.glb" id="7_0l1ug"]
+[ext_resource type="PackedScene" uid="uid://cyhoe1g7s345m" path="res://assets/chap 3/asset 2/wardrobe.glb" id="8_lru0h"]
+[ext_resource type="PackedScene" uid="uid://bqc06cty32kve" path="res://assets/chap 3/asset 2/carpet.glb" id="9_jfenp"]
+[ext_resource type="PackedScene" uid="uid://bngxsyn0jt3o1" path="res://assets/chap 3/asset 2/curtain_in_the_wind.glb" id="10_6j7co"]
+[ext_resource type="PackedScene" uid="uid://cjnvixgqphtgq" path="res://assets/chap 3/asset 2/grandfather_clock.glb" id="11_lru0h"]
+[ext_resource type="PackedScene" uid="uid://btyjxwxponkj2" path="res://assets/chap 3/asset 2/key.glb" id="12_6j7co"]
+[ext_resource type="PackedScene" uid="uid://cfc8fmbpoyef1" path="res://assets/chap 3/asset 2/vending_machine_coca_cola.glb" id="12_jfenp"]
+[ext_resource type="PackedScene" uid="uid://dkjoyx3h3vxq7" path="res://assets/chap 3/asset 2/modern_furniture.glb" id="14_ba4wr"]
+[ext_resource type="PackedScene" uid="uid://cudcpksncu5tf" path="res://assets/chap 3/asset 1/desk_lamp.glb" id="14_ejrl6"]
+[ext_resource type="PackedScene" uid="uid://c3ivh4umm36e2" path="res://assets/chap 3/asset 1/game_locker.glb" id="15_ije6v"]
+[ext_resource type="PackedScene" uid="uid://4ig8gid65be" path="res://assets/chap 3/asset 1/ceiling_lamp.glb" id="17_pwugi"]
+[ext_resource type="PackedScene" uid="uid://dvjk1ist0o2js" path="res://assets/chap 3/asset 1/school_locker_for_anime_schools.glb" id="18_rs6yn"]
+[ext_resource type="PackedScene" uid="uid://dfrdo5mp3i554" path="res://assets/chap 3/asset 1/office_bin.glb" id="19_n51cy"]
+[ext_resource type="PackedScene" uid="uid://doqre2m1xbqa5" path="res://assets/chap 3/asset 1/crumbled_paper.glb" id="20_q0wdp"]
+[ext_resource type="PackedScene" uid="uid://c7tptr7gvwiy" path="res://assets/chap 3/asset 1/a_forest_3_with_a_road_at_night_for_game (1).glb" id="21_rs6yn"]
+[ext_resource type="Script" uid="uid://e6wgrj1fq0hu" path="res://scripts/characters/headlamp_attachment.gd" id="24_g3ksl"]
+[ext_resource type="Script" uid="uid://bk7b3iyruw8qm" path="res://scripts/camera/cinematic_camera_rig.gd" id="ext_cam"]
+[ext_resource type="PackedScene" uid="uid://kgriwra7wttd" path="res://assets/characters/mc/char_no_light.fbx" id="ext_char"]
+[ext_resource type="Shader" uid="uid://cu46ba50sudoc" path="res://shaders/horror_post_process.gdshader" id="ext_hpost_shader"]
+[ext_resource type="AnimationLibrary" uid="uid://cg3dekn1wc1pr" path="res://animations/mc/clips/idle (2).fbx" id="ext_idle2"]
+[ext_resource type="Script" uid="uid://cmtuv7nhn74uv" path="res://scripts/characters/mc.gd" id="ext_mc"]
+[ext_resource type="AnimationLibrary" uid="uid://b03pscjv7uaus" path="res://animations/mc/merged_animations.tres" id="ext_merged_anims"]
+[ext_resource type="Script" uid="uid://ctx7t6amfah5e" path="res://scripts/camera/room_camera_zone.gd" id="ext_room_zone"]
+[ext_resource type="Shader" uid="uid://bfhomscgxqiua" path="res://shaders/vignette.gdshader" id="ext_vignette"]
+[ext_resource type="Script" uid="uid://bi7xyq6lvfgpa" path="res://scripts/effects/vignette_controller.gd" id="ext_vignette_ctrl"]
+[ext_resource type="Script" uid="uid://bcu0ffec1xovb" path="res://scripts/core/world.gd" id="ext_world"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grime"]
+noise_type = 0
+seed = 1337
+frequency = 0.045
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_normal"]
+noise = SubResource("FastNoiseLite_grime")
+seamless = true
+as_normal_map = true
+bump_strength = 4.5
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_rough"]
+noise = SubResource("FastNoiseLite_grime")
+seamless = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14cdr"]
+albedo_color = Color(0.28, 0.27, 0.25, 1)
+roughness = 0.85
+roughness_texture = SubResource("NoiseTexture2D_rough")
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = SubResource("NoiseTexture2D_normal")
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_htemk"]
+material = SubResource("StandardMaterial3D_14cdr")
+
+[sub_resource type="BoxMesh" id="BoxMesh_3stit"]
+size = Vector3(0.8240967, 3.9194946, 3.1054502)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q0wdp"]
+size = Vector3(0.8240967, 1.0660706, 2.626916)
+
+[sub_resource type="BoxShape3D" id="WallCol_0"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_1"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_2"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_3"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_4"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_5"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_6"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_7"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_8"]
+size = Vector3(0, 1, 2.66602)
+
+[sub_resource type="BoxShape3D" id="WallCol_9"]
+size = Vector3(0.95301, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_10"]
+size = Vector3(0, 1, 2.66602)
+
+[sub_resource type="BoxShape3D" id="WallCol_11"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_12"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_13"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_14"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_15"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_16"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_17"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_18"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_19"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_20"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_21"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_22"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_23"]
+size = Vector3(0.48489, 1.13073, 3.10545)
+
+[sub_resource type="BoxShape3D" id="WallCol_24"]
+size = Vector3(0.48489, 1.13073, 3.10545)
+
+[sub_resource type="BoxShape3D" id="WallCol_25"]
+size = Vector3(0.48489, 0.30755, 2.62692)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q4lci"]
+albedo_color = Color(0.22, 0.14, 0.06, 1)
+roughness = 0.88
+roughness_texture = SubResource("NoiseTexture2D_rough")
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = SubResource("NoiseTexture2D_normal")
+uv1_triplanar = true
+uv1_triplanar_sharpness = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_yk834"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(9.659462, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rs6yn"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(9.269814, 1, 9.916016)
+
+[sub_resource type="BoxMesh" id="BoxMesh_htemk"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(9.269814, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xuc8w"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(6.747324, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_yk834"]
+size = Vector3(9.659462, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_rs6yn"]
+size = Vector3(9.269814, 1, 9.916016)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_htemk"]
+size = Vector3(9.269814, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_xuc8w"]
+size = Vector3(6.747324, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d7ilg"]
+size = Vector3(0.8240967, 4.9455566, 9.103409)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14cdr"]
+size = Vector3(0.8240967, 4.9455566, 3.0025024)
+
+[sub_resource type="BoxShape3D" id="WallCol_26"]
+size = Vector3(0.8241, 4.94556, 9.10341)
+
+[sub_resource type="BoxShape3D" id="WallCol_27"]
+size = Vector3(0.8241, 4.94556, 3.0025)
+
+[sub_resource type="BoxShape3D" id="WallCol_28"]
+size = Vector3(0.8241, 4.94556, 3.0025)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_meja_motif"]
+size = Vector3(26.58899, 22.6954, 26.604)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_box"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_1_vase_flower"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_reception_desk"]
+size = Vector3(0.33032, 0.07277, 0.18215)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_sofa"]
+size = Vector3(1.69133, 1.43642, 1.60131)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_wardrobe"]
+size = Vector3(6.80243, 6.28518, 1.3765)
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_1_vase"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_1_vase2"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_1_vase4"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_1_vase3"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_1_vase5"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_clock"]
+size = Vector3(47.47837, 263.26392, 61.92822)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_wardrobe2"]
+size = Vector3(4.07086, 1.5309, 1.57393)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_desk_lamp"]
+size = Vector3(2.17573, 2.59449, 0.93287)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_vending"]
+size = Vector3(1.11543, 2.1316, 0.8082)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_1_box_23"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp_1_2"]
+size = Vector3(6.1, 0.15, 2.2)
+
+[sub_resource type="BoxShape3D" id="WallCol_29"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_30"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_31"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_32"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_33"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_34"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_35"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_36"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_37"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_38"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_39"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_40"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_41"]
+size = Vector3(1.14967, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_42"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_43"]
+size = Vector3(0.01005, 1, 2.95056)
+
+[sub_resource type="BoxShape3D" id="WallCol_44"]
+size = Vector3(0, 1, 3.35412)
+
+[sub_resource type="BoxShape3D" id="WallCol_45"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_46"]
+size = Vector3(1, 0.25203, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_47"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_48"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_49"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_50"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_51"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_52"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8r4gc"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(8.188129, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s7s8u"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(6.1773167, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pwugi"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(7.2917833, 1, 4.3862305)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n51cy"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(9.269814, 1, 10.481445)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3s20i"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(7.238657, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_op21a"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(6.156344, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_8r4gc"]
+size = Vector3(8.188129, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_s7s8u"]
+size = Vector3(6.1773167, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_pwugi"]
+size = Vector3(7.2917833, 1, 4.3862305)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_n51cy"]
+size = Vector3(9.269814, 1, 10.481445)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_3s20i"]
+size = Vector3(7.238657, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_op21a"]
+size = Vector3(6.156344, 1, 7.551758)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4k5vg"]
+size = Vector3(0.8240967, 4.3679504, 8.146536)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5qce3"]
+size = Vector3(1.8096008, 4.1054688, 7.9179688)
+
+[sub_resource type="BoxShape3D" id="WallCol_53"]
+size = Vector3(0.8241, 4.36795, 8.14654)
+
+[sub_resource type="BoxShape3D" id="WallCol_54"]
+size = Vector3(0.8241, 3.91949, 3.10545)
+
+[sub_resource type="BoxShape3D" id="WallCol_55"]
+size = Vector3(0.8241, 3.91949, 3.10545)
+
+[sub_resource type="BoxShape3D" id="WallCol_56"]
+size = Vector3(0.8241, 1.06607, 2.62692)
+
+[sub_resource type="BoxShape3D" id="WallCol_57"]
+size = Vector3(1.8096, 4.10547, 7.91797)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_locker"]
+size = Vector3(0.92583, 2.32987, 1.67955)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_locker2"]
+size = Vector3(0.92583, 2.32987, 1.67955)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_locker3"]
+size = Vector3(0.92583, 2.32987, 1.67955)
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_2"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_3"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_4"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_5"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_6"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_7"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_8"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_9"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_10"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_11"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_12"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_13"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_14"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_15"]
+height = 5.13299
+radius = 1.26877
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_lemari"]
+size = Vector3(2.03319, 1.98999, 0.51162)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_wardrobe"]
+size = Vector3(4.07085, 1.5309, 1.57393)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_bin"]
+size = Vector3(2.47023, 2.64588, 2.47023)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_2_box"]
+size = Vector3(1.99999, 2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp_2_3"]
+size = Vector3(6.4, 0.15, 2.2)
+
+[sub_resource type="BoxShape3D" id="WallCol_58"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_59"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_60"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_61"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_62"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_63"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_64"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_65"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_66"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_67"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_68"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_69"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_70"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_71"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_72"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_73"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_74"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_75"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_76"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_77"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxShape3D" id="WallCol_78"]
+size = Vector3(1, 1, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ndcb8"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(9.961323, 1, 4.946167)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s7kbh"]
+material = SubResource("StandardMaterial3D_q4lci")
+size = Vector3(9.1373005, 1, 10.055908)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_ndcb8"]
+size = Vector3(9.961323, 1, 4.946167)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_s7kbh"]
+size = Vector3(9.1373005, 1, 10.055908)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v1gn7"]
+size = Vector3(0.8240967, 3.3539734, 7.9179688)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bwm73"]
+size = Vector3(0.69729614, 3.3360596, 7.9179688)
+
+[sub_resource type="BoxShape3D" id="WallCol_79"]
+size = Vector3(0.8241, 3.35397, 7.91797)
+
+[sub_resource type="BoxShape3D" id="WallCol_80"]
+size = Vector3(0.6973, 3.33606, 7.91797)
+
+[sub_resource type="BoxShape3D" id="PropCol_lantai_3_wardrobe"]
+size = Vector3(4.07085, 1.5309, 1.57393)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_0l1ug"]
+size = Vector3(5.774128, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_lru0h"]
+size = Vector3(7.941477, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_jfenp"]
+size = Vector3(9.372211, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_6j7co"]
+size = Vector3(3.8069928, 1, 7.551758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_ba4wr"]
+size = Vector3(6.401665, 1, 7.551758)
+
+[sub_resource type="Environment" id="Environment_dark"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.34, 0.4, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 3
+tonemap_exposure = 1.08
+ssr_enabled = true
+ssao_enabled = true
+ssao_radius = 3.2
+ssao_intensity = 3.0
+glow_enabled = true
+glow_intensity = 0.65
+glow_strength = 0.45
+glow_bloom = 0.14
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.05, 0.065, 0.085, 1)
+fog_density = 0.018
+fog_depth_begin = 6.0
+fog_depth_end = 26.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0075
+volumetric_fog_albedo = Color(0.75, 0.78, 0.84, 1)
+volumetric_fog_anisotropy = 0.68
+volumetric_fog_length = 30.0
+adjustment_enabled = true
+adjustment_brightness = 1.18
+adjustment_contrast = 0.96
+adjustment_saturation = 0.72
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g3ksl"]
+radius = 0.18
+height = 1.02
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ry84g"]
+shader = ExtResource("ext_hpost_shader")
+shader_parameter/grain_amount = 0.062
+shader_parameter/mood_forgotten = 0.0
+shader_parameter/steps_per_second = 24.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("ext_vignette")
+shader_parameter/center_offset = Vector2(0.5, 0.5)
+shader_parameter/inner_radius = 0.2
+shader_parameter/outer_radius = 0.68
+shader_parameter/vignette_color = Color(0, 0, 0, 1)
+shader_parameter/vignette_opacity = 0.96
+shader_parameter/aspect_correction = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_spawn"]
+size = Vector3(14.5, 4, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_desk"]
+size = Vector3(20.5, 4, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone_l2_left"]
+size = Vector3(13, 4, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone_l2_right"]
+size = Vector3(28.7, 4, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone_l3_main"]
+size = Vector3(38, 3.7, 10)
+
+[node name="world" type="Node3D" unique_id=425425802]
+script = ExtResource("ext_world")
+ambient_energy_mult = 0.48
+vignette_boost = 0.14
+
+[node name="Map_Static" type="Node3D" parent="." unique_id=990000000]
+
+[node name="lantai 1" type="Node3D" parent="Map_Static" unique_id=55138861]
+
+[node name="tangga" parent="Map_Static/lantai 1" unique_id=1871902481 instance=ExtResource("1_8r4gc")]
+transform = Transform3D(-1.4, 0, -2.1139412e-07, 0, 1.4, 0, 2.1139412e-07, 0, -1.4, 14.797958, -0.005490303, 0.9335424)
+
+[node name="tembok lantai 1" type="StaticBody3D" parent="Map_Static/lantai 1" unique_id=1022744190]
+transform = Transform3D(1.6995493, 0, 0, 0, 3.4663374, 0, 0, 0, 1, 13.241966, -0.0012412071, 0)
+collision_layer = 4294967295
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1756801980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1139960768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94736147, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1126476553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8223028, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1773953674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8037817, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1232027418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7511432, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1241192276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6260843, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1490811051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6198196, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=2105607300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5671806, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1387103668]
+transform = Transform3D(-1.1653525e-07, 0, 0.9999994, 0, 0.99999976, 0, -2.6660163, 0, -4.371139e-08, 7.031871, 0.5099515, -1.3499941)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D23" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1547409153]
+transform = Transform3D(0.95300716, 0, 0, 0, 0.99999976, 0, 0, 0, 0.9999994, 7.453417, 0.5099512, -2.4530668)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D22" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=145903684]
+transform = Transform3D(-1.16535254e-07, 0, -0.9999991, 0, 0.99999976, 0, 2.6660163, 0, -4.3711356e-08, 7.9254446, 0.5099512, -1.3319261)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1776518407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.41099, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D11" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=2131457309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.358351, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D12" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1696462787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.233292, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D13" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=2000882155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.183359, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D14" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1237763725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.13072, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D15" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=221130671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.005661, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D16" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=91681628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.98334, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D17" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=166459265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.930701, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D18" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1191695871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.805642, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D19" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1526824559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.792645, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D20" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=396069448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.740005, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D21" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=141826630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.614946, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D24" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=1625264015]
+transform = Transform3D(0.58839124, 0, 0, 0, 0.28848892, 0, 0, 0, 1, 5.4392204, 0.43427423, 1.4807644)
+mesh = SubResource("BoxMesh_3stit")
+
+[node name="MeshInstance3D25" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=533536306]
+transform = Transform3D(0.58839124, 0, 0, 0, 0.28848892, 0, 0, 0, 1, 5.4392204, 0.43427423, 5.9700365)
+mesh = SubResource("BoxMesh_3stit")
+
+[node name="MeshInstance3D26" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=711564698]
+transform = Transform3D(0.58839124, 0, 0, 0, 0.28848892, 0, 0, 0, 1, 5.4392204, 0.84586483, 3.9016333)
+mesh = SubResource("BoxMesh_q0wdp")
+
+[node name="door2" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=102646311 instance=ExtResource("2_op21a")]
+transform = Transform3D(-0.029113257, 0, 2.2562928, 0, 1.1063551, 0, -3.834681, 0, -0.04947942, 5.4334354, 0.2786289, 3.7200418)
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.50458, 0)
+shape = SubResource("WallCol_0")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94736, 0.50458, 0)
+shape = SubResource("WallCol_1")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8223, 0.50458, 0)
+shape = SubResource("WallCol_2")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.80378, 0.50458, 0)
+shape = SubResource("WallCol_3")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75114, 0.50458, 0)
+shape = SubResource("WallCol_4")
+
+[node name="Col_MeshInstance3D6" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.62608, 0.50458, 0)
+shape = SubResource("WallCol_5")
+
+[node name="Col_MeshInstance3D7" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.61982, 0.50458, 0)
+shape = SubResource("WallCol_6")
+
+[node name="Col_MeshInstance3D8" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.56718, 0.50458, 0)
+shape = SubResource("WallCol_7")
+
+[node name="Col_MeshInstance3D9" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.03187, 0.50995, -1.34999)
+shape = SubResource("WallCol_8")
+
+[node name="Col_MeshInstance3D23" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45342, 0.50995, -2.45307)
+shape = SubResource("WallCol_9")
+
+[node name="Col_MeshInstance3D22" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.92544, 0.50995, -1.33193)
+shape = SubResource("WallCol_10")
+
+[node name="Col_MeshInstance3D10" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.41099, 0.50458, 0)
+shape = SubResource("WallCol_11")
+
+[node name="Col_MeshInstance3D11" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35835, 0.50458, 0)
+shape = SubResource("WallCol_12")
+
+[node name="Col_MeshInstance3D12" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.23329, 0.50458, 0)
+shape = SubResource("WallCol_13")
+
+[node name="Col_MeshInstance3D13" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.18336, 0.50458, 0)
+shape = SubResource("WallCol_14")
+
+[node name="Col_MeshInstance3D14" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.13072, 0.50458, 0)
+shape = SubResource("WallCol_15")
+
+[node name="Col_MeshInstance3D15" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.00566, 0.50458, 0)
+shape = SubResource("WallCol_16")
+
+[node name="Col_MeshInstance3D16" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.98334, 0.50458, 0)
+shape = SubResource("WallCol_17")
+
+[node name="Col_MeshInstance3D17" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9307, 0.50458, 0)
+shape = SubResource("WallCol_18")
+
+[node name="Col_MeshInstance3D18" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.80564, 0.50458, 0)
+shape = SubResource("WallCol_19")
+
+[node name="Col_MeshInstance3D19" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.79264, 0.50458, 0)
+shape = SubResource("WallCol_20")
+
+[node name="Col_MeshInstance3D20" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.74001, 0.50458, 0)
+shape = SubResource("WallCol_21")
+
+[node name="Col_MeshInstance3D21" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.61494, 0.50458, 0)
+shape = SubResource("WallCol_22")
+
+[node name="Col_MeshInstance3D24" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.43922, 0.43427, 1.48076)
+shape = SubResource("WallCol_23")
+
+[node name="Col_MeshInstance3D25" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.43922, 0.43427, 5.97004)
+shape = SubResource("WallCol_24")
+
+[node name="Col_MeshInstance3D26" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok lantai 1" unique_id=990020026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.43922, 0.84586, 3.90163)
+shape = SubResource("WallCol_25")
+
+[node name="lantai" type="StaticBody3D" parent="Map_Static/lantai 1" unique_id=7655325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.882165, 0, 3.688764)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 1/lantai" unique_id=1342638656]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 1.2934828, 0, 0)
+mesh = SubResource("BoxMesh_yk834")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 1/lantai" unique_id=910085851]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 10.49447, 0, -1.1821289)
+mesh = SubResource("BoxMesh_rs6yn")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 1/lantai" unique_id=1207464376]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 19.486801, 0, 0)
+mesh = SubResource("BoxMesh_htemk")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 1/lantai" unique_id=1808942594]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 27.231716, 0, 0)
+mesh = SubResource("BoxMesh_xuc8w")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 1/lantai" unique_id=990000002]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 1.2934828, 0, 0)
+shape = SubResource("BoxShape3D_BoxMesh_yk834")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 1/lantai" unique_id=990000003]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 10.49447, 0, -1.1821289)
+shape = SubResource("BoxShape3D_BoxMesh_rs6yn")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 1/lantai" unique_id=990000004]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 19.486801, 0, 0)
+shape = SubResource("BoxShape3D_BoxMesh_htemk")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 1/lantai" unique_id=990000005]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 27.231716, 0, 0)
+shape = SubResource("BoxShape3D_BoxMesh_xuc8w")
+
+[node name="tembok samping" type="StaticBody3D" parent="Map_Static/lantai 1" unique_id=1340628241]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok samping" unique_id=847024943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.973387, 1.0978775, 2.920392)
+mesh = SubResource("BoxMesh_d7ilg")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok samping" unique_id=358038109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.0978775, 6.175267)
+mesh = SubResource("BoxMesh_14cdr")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok samping" unique_id=289143523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.0978775, 1.4810371)
+mesh = SubResource("BoxMesh_14cdr")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok samping" unique_id=990020027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.97339, 1.09788, 2.92039)
+shape = SubResource("WallCol_26")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok samping" unique_id=990020028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.09788, 6.17527)
+shape = SubResource("WallCol_27")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok samping" unique_id=990020029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.09788, 1.48104)
+shape = SubResource("WallCol_28")
+
+[node name="pintu lantai 1" parent="Map_Static/lantai 1" unique_id=230487364 instance=ExtResource("2_op21a")]
+transform = Transform3D(4.7, 0, 0, 0, 4.7, 0, 0, 0, 4.7, 25.937096, 1.7390329, 0.043097854)
+
+[node name="pintu lantai 3" parent="Map_Static/lantai 1" unique_id=1078942484 instance=ExtResource("2_op21a")]
+transform = Transform3D(4.7, 0, 0, 0, 4.7, 0, 0, 0, 4.7, 23.920717, 1.7390329, 0.043097854)
+
+[node name="pintu lantai 2" parent="Map_Static/lantai 1" unique_id=768401047 instance=ExtResource("2_op21a")]
+transform = Transform3D(4.5, 0, 0, 0, 4.5, 0, 0, 0, 4.5, 28.024006, 1.7091392, -0.011607528)
+
+[node name="meja motif" parent="Map_Static/lantai 1" unique_id=70606523 instance=ExtResource("3_5qce3")]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 25.999998, 0, -1.7479767)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/meja motif" unique_id=990010001]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/meja motif/StaticBody3D" unique_id=990010002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.9398, 0)
+shape = SubResource("PropCol_lantai_1_meja_motif")
+
+[node name="box" parent="Map_Static/lantai 1" unique_id=1660903096 instance=ExtResource("4_ndcb8")]
+transform = Transform3D(0.16010727, -0.11985685, 0, 0.11985685, 0.16010727, 0, 0, 0, 0.2, 26.5712, 0.17545095, -1.1026343)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/box" unique_id=990010003]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/box/StaticBody3D" unique_id=990010004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1e-05, 1.00001, 0)
+shape = SubResource("PropCol_lantai_1_box")
+
+[node name="vase flower" parent="Map_Static/lantai 1" unique_id=1825745774 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.105, 0, 0, 0, 0.105, 0, 0, 0, 0.105, 26.303555, 1.0192012, -1.8869687)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vase flower" unique_id=990010005]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vase flower/StaticBody3D" unique_id=990010006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05865, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_1_vase_flower")
+
+[node name="reception desk" parent="Map_Static/lantai 1" unique_id=1102576261 instance=ExtResource("6_bwm73")]
+transform = Transform3D(15, 0, 0, 0, 15, 0, 0, 0, 15, 32.06939, 0.119675994, 3.4187737)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/reception desk" unique_id=990010007]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/reception desk/StaticBody3D" unique_id=990010008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16516, 0.03639, -0.089)
+shape = SubResource("PropCol_lantai_1_reception_desk")
+
+[node name="sofa" parent="Map_Static/lantai 1" unique_id=1971484826 instance=ExtResource("7_0l1ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.922781, 0, 0.99271816)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/sofa" unique_id=990010009]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/sofa/StaticBody3D" unique_id=990010010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34567, -0.09518)
+shape = SubResource("PropCol_lantai_1_sofa")
+
+[node name="wardrobe" parent="Map_Static/lantai 1" unique_id=259065526 instance=ExtResource("8_lru0h")]
+transform = Transform3D(-1.8795896e-08, 0, 0.43, 0, 0.43, 0, -0.43, 0, -1.8795896e-08, 12.677629, 0, 4.8018694)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/wardrobe" unique_id=990010011]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/wardrobe/StaticBody3D" unique_id=990010012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.14336, 0)
+shape = SubResource("PropCol_lantai_1_wardrobe")
+
+[node name="carpet" parent="Map_Static/lantai 1" unique_id=483969144 instance=ExtResource("9_jfenp")]
+transform = Transform3D(1.9263983, 0, 0.53757745, 0, 2, 0, -0.53757745, 0, 1.9263983, 26.066645, 0.058097124, 2.7575011)
+
+[node name="curtain" parent="Map_Static/lantai 1" unique_id=214685721 instance=ExtResource("10_6j7co")]
+transform = Transform3D(-0.99998623, 0.0052359635, -8.742278e-08, 0.0052359635, 0.99998623, 0, 8.742157e-08, -4.5774248e-10, -1, 22.751875, 0.42456698, 0.06759721)
+
+[node name="curtain2" parent="Map_Static/lantai 1" unique_id=135403009 instance=ExtResource("10_6j7co")]
+transform = Transform3D(0.99998623, -0.0052359635, 0, 0.0052359635, 0.99998623, 0, 0, 0, 1, 29.388975, 0.42456698, 0.06759721)
+
+[node name="vase" parent="Map_Static/lantai 1" unique_id=2068263245 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.41, 0, 0, 0, 0.41, 0, 0, 0, 0.41, 20.382177, 0.7112463, 0.6328099)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vase" unique_id=990010013]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vase/StaticBody3D" unique_id=990010014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_1_vase")
+
+[node name="vase2" parent="Map_Static/lantai 1" unique_id=1139662771 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.41, 0, 0, 0, 0.41, 0, 0, 0, 0.41, 29.456284, 0.64233637, 0.9353175)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vase2" unique_id=990010015]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vase2/StaticBody3D" unique_id=990010016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_1_vase2")
+
+[node name="vase4" parent="Map_Static/lantai 1" unique_id=748980434 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.41, 0, 0, 0, -0.023091583, -0.4093492, 0, 0.4093492, -0.023091583, 26.35114, 0.2556243, 6.02728)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vase4" unique_id=990010017]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vase4/StaticBody3D" unique_id=990010018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_1_vase4")
+
+[node name="vase3" parent="Map_Static/lantai 1" unique_id=534775052 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.41, 0, 0, 0, 0.41, 0, 0, 0, 0.41, 42.516273, 0.64233637, 0.6937437)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vase3" unique_id=990010019]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vase3/StaticBody3D" unique_id=990010020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_1_vase3")
+
+[node name="vase5" parent="Map_Static/lantai 1" unique_id=1656593110 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.41, 0, 0, 0, 0.06504104, -0.4048082, 0, 0.4048082, 0.06504104, 38.045002, 0.2919749, 4.3602376)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vase5" unique_id=990010021]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vase5/StaticBody3D" unique_id=990010022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_1_vase5")
+
+[node name="clock" parent="Map_Static/lantai 1" unique_id=921472584 instance=ExtResource("11_lru0h")]
+transform = Transform3D(0.00015066138, 0.0064286077, -0.011298244, 0.00026471502, 0.011295142, 0.0064303735, 0.012996434, -0.0003045864, -5.680922e-10, 38.420193, 0, 0.49217558)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/clock" unique_id=990010023]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/clock/StaticBody3D" unique_id=990010024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1e-05, 131.63196, 0)
+shape = SubResource("PropCol_lantai_1_clock")
+
+[node name="key" parent="Map_Static/lantai 1" unique_id=560664842 instance=ExtResource("12_6j7co")]
+transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 34.99915, 1.2606761, 2.9276695)
+
+[node name="key2" parent="Map_Static/lantai 1" unique_id=1797701014 instance=ExtResource("12_6j7co")]
+transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 25.99074, 0.93010867, -1.8540891)
+
+[node name="wardrobe2" parent="Map_Static/lantai 1" unique_id=1917729146 instance=ExtResource("14_ba4wr")]
+transform = Transform3D(-0.9455186, -0.05653435, 0.320622, 0, -0.9848077, -0.1736483, 0.3255681, -0.1641877, 0.931154, 20.340233, 1.6753502, 4.038193)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/wardrobe2" unique_id=990010025]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/wardrobe2/StaticBody3D" unique_id=990010026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96457, 0.76545, 0.78696)
+shape = SubResource("PropCol_lantai_1_wardrobe2")
+
+[node name="desk lamp" parent="Map_Static/lantai 1" unique_id=1428015613 instance=ExtResource("14_ejrl6")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 32.955414, 1.1951015, 1.9089062)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/desk lamp" unique_id=990010027]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/desk lamp/StaticBody3D" unique_id=990010028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20775, 1.29725, 0)
+shape = SubResource("PropCol_lantai_1_desk_lamp")
+
+[node name="vending" parent="Map_Static/lantai 1" unique_id=389794674 instance=ExtResource("12_jfenp")]
+transform = Transform3D(1.27, 0, 0, 0, 1.27, 0, 0, 0, 1.27, 43.430817, 1.4527304, -1.8976579)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/vending" unique_id=990010029]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/vending/StaticBody3D" unique_id=990010030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9789, -0.10661, 1.94101)
+shape = SubResource("PropCol_lantai_1_vending")
+
+[node name="box 23" parent="Map_Static/lantai 1" unique_id=302221245 instance=ExtResource("4_ndcb8")]
+transform = Transform3D(0.405, 0, 0, 0, 0.353, 0, 0, 0, 0.405, 30.751778, 0.095098615, 5.279892)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 1/box 23" unique_id=990010031]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/box 23/StaticBody3D" unique_id=990010032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PropCol_lantai_1_box_23")
+
+[node name="StairRamp_1_to_2" type="StaticBody3D" parent="Map_Static/lantai 1" unique_id=990001001]
+transform = Transform3D(0.808086, 0.589064, 0, -0.589064, 0.808086, 0, 0, 0, 1, 14.798, 1.77, 0.934)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/StairRamp_1_to_2" unique_id=990001002]
+shape = SubResource("BoxShape3D_ramp_1_2")
+
+[node name="lantai 2" type="Node3D" parent="Map_Static" unique_id=2055104988]
+
+[node name="tembok lantai 2" type="StaticBody3D" parent="Map_Static/lantai 2" unique_id=2127920263]
+transform = Transform3D(2.0577753, 0, 0, 0, 3.9471877, 0, 0, 0, 1, 5.0556483, 3.5946813, 0)
+collision_layer = 4294967295
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1353304627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=85369206]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 0.82812905, 0.50458264, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1068594425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8223028, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1643112330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8037817, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=62634361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7511432, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=697079872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6260843, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=578251987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6198196, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1037552952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5671806, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1048385477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.442122, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=347808412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.41099, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D11" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=611909501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.358351, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D12" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1727619971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.233292, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D13" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1934322554]
+transform = Transform3D(1.149668, 0, 0, 0, 1.0000005, 0, 0, 0, 1, 11.305436, 0.504583, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D22" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1785192948]
+transform = Transform3D(1, 0, 0, 0, 1.0000005, 0, 0, 0, 1, 12.249421, 0.504583, -2.9759905)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D23" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=969554200]
+transform = Transform3D(0.010050001, 0, 0.98823214, 0, 1.0000019, 0, -2.9505568, 0, 0.0033660529, 11.741312, 0.5045835, -1.5136198)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D24" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1408277570]
+transform = Transform3D(-1.4661339e-07, 0, -0.9891673, 0, 1.0000021, 0, 3.3541224, 0, -4.3237876e-08, 12.749809, 0.5045835, -1.6495314)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D15" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=2001267633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.005661, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D25" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=108748818]
+transform = Transform3D(1, 0, 0, 0, 0.25202835, 0, 0, 0, 1, 12.232922, 0.8788065, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D16" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1467289515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.98334, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D17" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=543577458]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 14.9307, 0.50458264, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D18" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=732020476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.805642, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D19" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=2057596011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.792645, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D20" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1033581831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.740005, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D21" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=1594607688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.614946, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.50458, 0)
+shape = SubResource("WallCol_29")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82813, 0.50458, 0)
+shape = SubResource("WallCol_30")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8223, 0.50458, 0)
+shape = SubResource("WallCol_31")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.80378, 0.50458, 0)
+shape = SubResource("WallCol_32")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75114, 0.50458, 0)
+shape = SubResource("WallCol_33")
+
+[node name="Col_MeshInstance3D6" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.62608, 0.50458, 0)
+shape = SubResource("WallCol_34")
+
+[node name="Col_MeshInstance3D7" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.61982, 0.50458, 0)
+shape = SubResource("WallCol_35")
+
+[node name="Col_MeshInstance3D8" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.56718, 0.50458, 0)
+shape = SubResource("WallCol_36")
+
+[node name="Col_MeshInstance3D9" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.44212, 0.50458, 0)
+shape = SubResource("WallCol_37")
+
+[node name="Col_MeshInstance3D10" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.41099, 0.50458, 0)
+shape = SubResource("WallCol_38")
+
+[node name="Col_MeshInstance3D11" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35835, 0.50458, 0)
+shape = SubResource("WallCol_39")
+
+[node name="Col_MeshInstance3D12" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.23329, 0.50458, 0)
+shape = SubResource("WallCol_40")
+
+[node name="Col_MeshInstance3D13" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.30544, 0.50458, 0)
+shape = SubResource("WallCol_41")
+
+[node name="Col_MeshInstance3D22" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.24942, 0.50458, -2.97599)
+shape = SubResource("WallCol_42")
+
+[node name="Col_MeshInstance3D23" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.74131, 0.50458, -1.51362)
+shape = SubResource("WallCol_43")
+
+[node name="Col_MeshInstance3D24" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.74981, 0.50458, -1.64953)
+shape = SubResource("WallCol_44")
+
+[node name="Col_MeshInstance3D15" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.00566, 0.50458, 0)
+shape = SubResource("WallCol_45")
+
+[node name="Col_MeshInstance3D25" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.23292, 0.87881, 0)
+shape = SubResource("WallCol_46")
+
+[node name="Col_MeshInstance3D16" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.98334, 0.50458, 0)
+shape = SubResource("WallCol_47")
+
+[node name="Col_MeshInstance3D17" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9307, 0.50458, 0)
+shape = SubResource("WallCol_48")
+
+[node name="Col_MeshInstance3D18" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.80564, 0.50458, 0)
+shape = SubResource("WallCol_49")
+
+[node name="Col_MeshInstance3D19" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.79264, 0.50458, 0)
+shape = SubResource("WallCol_50")
+
+[node name="Col_MeshInstance3D20" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.74001, 0.50458, 0)
+shape = SubResource("WallCol_51")
+
+[node name="Col_MeshInstance3D21" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok lantai 2" unique_id=990020053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.61495, 0.50458, 0)
+shape = SubResource("WallCol_52")
+
+[node name="lantai" type="StaticBody3D" parent="Map_Static/lantai 2" unique_id=213851441]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 2/lantai" unique_id=108924809]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 8.285418, 3.5504665, 3.7319555)
+mesh = SubResource("BoxMesh_8r4gc")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 2/lantai" unique_id=1680230323]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 19.234283, 3.5504665, 3.7319555)
+mesh = SubResource("BoxMesh_s7s8u")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Map_Static/lantai 2/lantai" unique_id=1637851300]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 15.964418, 3.5504665, 5.314719)
+mesh = SubResource("BoxMesh_pwugi")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 2/lantai" unique_id=1580756925]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 26.680367, 3.5504665, 2.2671118)
+mesh = SubResource("BoxMesh_n51cy")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 2/lantai" unique_id=950114343]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 34.670948, 3.5504665, 3.7319555)
+mesh = SubResource("BoxMesh_3s20i")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Map_Static/lantai 2/lantai" unique_id=92130441]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 41.286125, 3.5504665, 3.7319555)
+mesh = SubResource("BoxMesh_op21a")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000006]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 8.285418, 3.5504665, 3.7319555)
+shape = SubResource("BoxShape3D_BoxMesh_8r4gc")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000007]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 19.234283, 3.5504665, 3.7319555)
+shape = SubResource("BoxShape3D_BoxMesh_s7s8u")
+
+[node name="Col_MeshInstance3D6" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000008]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 15.964418, 3.5504665, 5.314719)
+shape = SubResource("BoxShape3D_BoxMesh_pwugi")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000009]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 26.680367, 3.5504665, 2.2671118)
+shape = SubResource("BoxShape3D_BoxMesh_n51cy")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000010]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 34.670948, 3.5504665, 3.7319555)
+shape = SubResource("BoxShape3D_BoxMesh_3s20i")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000011]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 41.286125, 3.5504665, 3.7319555)
+shape = SubResource("BoxShape3D_BoxMesh_op21a")
+
+[node name="tembok samping" type="StaticBody3D" parent="Map_Static/lantai 2" unique_id=1078038926]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok samping" unique_id=891634520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.00072, 5.356548, 3.391882)
+mesh = SubResource("BoxMesh_4k5vg")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok samping" unique_id=1039497689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77066, 5.5789933, 1.4807644)
+mesh = SubResource("BoxMesh_3stit")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok samping" unique_id=753901023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77066, 5.5789933, 5.9700365)
+mesh = SubResource("BoxMesh_3stit")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok samping" unique_id=797204308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77066, 7.0057054, 3.9016333)
+mesh = SubResource("BoxMesh_q0wdp")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 2/tembok samping" unique_id=1216980975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.099815, 5.5316, 3.6045275)
+mesh = SubResource("BoxMesh_5qce3")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok samping" unique_id=990020054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.00072, 5.35655, 3.39188)
+shape = SubResource("WallCol_53")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok samping" unique_id=990020055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77066, 5.57899, 1.48076)
+shape = SubResource("WallCol_54")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok samping" unique_id=990020056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77066, 5.57899, 5.97004)
+shape = SubResource("WallCol_55")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok samping" unique_id=990020057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77066, 7.00571, 3.90163)
+shape = SubResource("WallCol_56")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 2/tembok samping" unique_id=990020058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.09982, 5.5316, 3.60453)
+shape = SubResource("WallCol_57")
+
+[node name="tangga2" parent="Map_Static/lantai 2" unique_id=233393497 instance=ExtResource("1_8r4gc")]
+transform = Transform3D(1.4, 0, 0, 0, 1.7, 0, 0, 0, 1.4, 24.428001, 3.508363, 1.0824492)
+
+[node name="locker" parent="Map_Static/lantai 2" unique_id=277720301 instance=ExtResource("15_ije6v")]
+transform = Transform3D(0.055579193, 0, -0.9984543, 0, 1, 0, 0.9984543, 0, 0.055579193, 28.374739, 3.6534116, 0.37849426)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/locker" unique_id=990010033]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/locker/StaticBody3D" unique_id=990010034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22118, 1.16799, -0.16357)
+shape = SubResource("PropCol_lantai_2_locker")
+
+[node name="locker2" parent="Map_Static/lantai 2" unique_id=1679875875 instance=ExtResource("15_ije6v")]
+transform = Transform3D(0.055579193, 0, -0.9984543, 0, 1, 0, 0.9984543, 0, 0.055579193, 30.069921, 3.6534116, 0.37849426)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/locker2" unique_id=990010035]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/locker2/StaticBody3D" unique_id=990010036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22118, 1.16799, -0.16357)
+shape = SubResource("PropCol_lantai_2_locker2")
+
+[node name="locker3" parent="Map_Static/lantai 2" unique_id=317869524 instance=ExtResource("15_ije6v")]
+transform = Transform3D(0.055579193, 0, -0.9984543, -0.9973471, 0.04708007, -0.055517565, 0.047007255, 0.9988911, 0.00261667, 31.735033, 4.176707, 0.37849426)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/locker3" unique_id=990010037]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/locker3/StaticBody3D" unique_id=990010038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22118, 1.16799, -0.16357)
+shape = SubResource("PropCol_lantai_2_locker3")
+
+[node name="door lantai 2" parent="Map_Static/lantai 2" unique_id=705298251 instance=ExtResource("2_op21a")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 30.187355, 5.078984, 0)
+
+[node name="carpet  f2" parent="Map_Static/lantai 2" unique_id=1963919502 instance=ExtResource("9_jfenp")]
+transform = Transform3D(1.6867828, 0, -1.0745993, 0, 2, 0, 1.0745993, 0, 1.6867828, 27.80663, 3.6664224, 2.76152)
+
+[node name="ceiling lamp" parent="Map_Static/lantai 2" unique_id=830978144 instance=ExtResource("17_pwugi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.101229, 7.114502, 4.1774044)
+
+[node name="ceiling lamp3" parent="Map_Static/lantai 2" unique_id=962412753 instance=ExtResource("17_pwugi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.020884, 7.114502, 4.1774044)
+
+[node name="ceiling lamp4" parent="Map_Static/lantai 2" unique_id=317228098 instance=ExtResource("17_pwugi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.853134, 7.195374, 4.1774044)
+
+[node name="ceiling lamp2" parent="Map_Static/lantai 2" unique_id=146268498 instance=ExtResource("17_pwugi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.71004, 7.114502, 4.1774044)
+
+[node name="vase flower 2" parent="Map_Static/lantai 2" unique_id=1475475070 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.0289927, 4.552978, 0.7684891)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 2" unique_id=990010039]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 2/StaticBody3D" unique_id=990010040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_2")
+
+[node name="vase flower 3" parent="Map_Static/lantai 2" unique_id=1404337031 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 7.0289927, 4.552978, 0.7684891)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 3" unique_id=990010041]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 3/StaticBody3D" unique_id=990010042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_3")
+
+[node name="vase flower 4" parent="Map_Static/lantai 2" unique_id=577177104 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 17.514454, 4.552978, 0.7684891)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 4" unique_id=990010043]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 4/StaticBody3D" unique_id=990010044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_4")
+
+[node name="vase flower 5" parent="Map_Static/lantai 2" unique_id=1470997584 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 34.99039, 4.552978, 0.7684891)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 5" unique_id=990010045]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 5/StaticBody3D" unique_id=990010046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_5")
+
+[node name="vase flower 6" parent="Map_Static/lantai 2" unique_id=1343388319 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 41.509827, 4.552978, 0.7684891)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 6" unique_id=990010047]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 6/StaticBody3D" unique_id=990010048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_6")
+
+[node name="vase flower 7" parent="Map_Static/lantai 2" unique_id=942295449 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 40.261627, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 7" unique_id=990010049]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 7/StaticBody3D" unique_id=990010050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_7")
+
+[node name="vase flower 8" parent="Map_Static/lantai 2" unique_id=2039668060 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 35.683567, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 8" unique_id=990010051]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 8/StaticBody3D" unique_id=990010052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_8")
+
+[node name="vase flower 9" parent="Map_Static/lantai 2" unique_id=485371484 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 31.00101, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 9" unique_id=990010053]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 9/StaticBody3D" unique_id=990010054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_9")
+
+[node name="vase flower 10" parent="Map_Static/lantai 2" unique_id=625328103 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 27.134613, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 10" unique_id=990010055]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 10/StaticBody3D" unique_id=990010056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_10")
+
+[node name="vase flower 11" parent="Map_Static/lantai 2" unique_id=1591198684 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 22.39116, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 11" unique_id=990010057]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 11/StaticBody3D" unique_id=990010058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_11")
+
+[node name="vase flower 12" parent="Map_Static/lantai 2" unique_id=1246560769 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 18.60056, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 12" unique_id=990010059]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 12/StaticBody3D" unique_id=990010060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_12")
+
+[node name="vase flower 13" parent="Map_Static/lantai 2" unique_id=464939128 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 18.60056, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 13" unique_id=990010061]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 13/StaticBody3D" unique_id=990010062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_13")
+
+[node name="vase flower 14" parent="Map_Static/lantai 2" unique_id=1960356827 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 14.380927, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 14" unique_id=990010063]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 14/StaticBody3D" unique_id=990010064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_14")
+
+[node name="vase flower 15" parent="Map_Static/lantai 2" unique_id=1327681504 instance=ExtResource("5_s7kbh")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 10.68656, 4.552978, 6.852133)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 15" unique_id=990010065]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 15/StaticBody3D" unique_id=990010066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
+shape = SubResource("PropCol_lantai_2_vase_flower_15")
+
+[node name="lemari" parent="Map_Static/lantai 2" unique_id=1661592895 instance=ExtResource("18_rs6yn")]
+transform = Transform3D(-0.0852962, 0, 1.4975729, 0, 1.5, 0, -1.4975729, 0, -0.0852962, 4.4763436, 3.5959768, 3.418292)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/lemari" unique_id=990010067]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/lemari/StaticBody3D" unique_id=990010068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01017, 0.97646, 0.2493)
+shape = SubResource("PropCol_lantai_2_lemari")
+
+[node name="wardrobe" parent="Map_Static/lantai 2" unique_id=129324124 instance=ExtResource("14_ba4wr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.84268, 3.6410952, 0.13695765)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/wardrobe" unique_id=990010069]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/wardrobe/StaticBody3D" unique_id=990010070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96457, 0.76545, 0.78696)
+shape = SubResource("PropCol_lantai_2_wardrobe")
+
+[node name="bin" parent="Map_Static/lantai 2" unique_id=818372096 instance=ExtResource("19_n51cy")]
+transform = Transform3D(0.023727706, -0.29906023, 0, 0.29906023, 0.023727706, 0, 0, 0, 0.29999998, 21.044128, 3.9163818, 4.6102333)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/bin" unique_id=990010071]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/bin/StaticBody3D" unique_id=990010072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27052, 0)
+shape = SubResource("PropCol_lantai_2_bin")
+
+[node name="paper" parent="Map_Static/lantai 2" unique_id=1086526979 instance=ExtResource("20_q0wdp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.003796, 3.6525965, 5.002715)
+
+[node name="paper2" parent="Map_Static/lantai 2" unique_id=1713828041 instance=ExtResource("20_q0wdp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.873407, 3.6525965, 5.196925)
+
+[node name="paper3" parent="Map_Static/lantai 2" unique_id=1305866999 instance=ExtResource("20_q0wdp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.078415, 3.6525965, 5.196925)
+
+[node name="paper4" parent="Map_Static/lantai 2" unique_id=2010099272 instance=ExtResource("20_q0wdp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.078415, 3.6525965, 4.9045024)
+
+[node name="box" parent="Map_Static/lantai 2" unique_id=1227094807 instance=ExtResource("4_ndcb8")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 33.97357, 3.822641, 1.1606433)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/box" unique_id=990010073]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/box/StaticBody3D" unique_id=990010074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PropCol_lantai_2_box")
+
+[node name="door" parent="Map_Static/lantai 2" unique_id=606666049 instance=ExtResource("2_op21a")]
+transform = Transform3D(-0.04947942, 0, 3.834681, 0, 3.835, 0, -3.834681, 0, -0.04947942, 16.760828, 5.039474, 3.7200418)
+
+[node name="StairRamp_2_to_3" type="StaticBody3D" parent="Map_Static/lantai 2" unique_id=990001003]
+transform = Transform3D(0.768182, -0.640232, 0, 0.640232, 0.768182, 0, 0, 0, 1, 24.428, 5.57, 1.082)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/StairRamp_2_to_3" unique_id=990001004]
+shape = SubResource("BoxShape3D_ramp_2_3")
+
+[node name="lantai 3" type="Node3D" parent="Map_Static" unique_id=1171254792]
+
+[node name="tembok lantai 3" type="StaticBody3D" parent="Map_Static/lantai 3" unique_id=424335483]
+transform = Transform3D(1.8709719, 0, 0, 0, 3.2055287, 0, 0, 0, 1, 0, 7.5993977, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1456400517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=468602003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94736147, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=2108443001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8223028, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=610895216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8037817, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1791324723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7511432, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=67953646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6260843, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1367778376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6198196, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=980695965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5671806, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1446645613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.442122, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=254972920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.41099, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D11" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1507286691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.358351, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D12" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1274528516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.233292, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D13" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=26646658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.183359, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D14" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=526221775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.13072, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D15" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1365678346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.005661, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D16" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=2055083371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.98334, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D17" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=722474916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.930701, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D18" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=321290043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.805642, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D19" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1959839607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.792645, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D20" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=1224715650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.740005, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="MeshInstance3D21" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=994124004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.614946, 0.5045825, 0)
+mesh = SubResource("QuadMesh_htemk")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.50458, 0)
+shape = SubResource("WallCol_58")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94736, 0.50458, 0)
+shape = SubResource("WallCol_59")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8223, 0.50458, 0)
+shape = SubResource("WallCol_60")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.80378, 0.50458, 0)
+shape = SubResource("WallCol_61")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75114, 0.50458, 0)
+shape = SubResource("WallCol_62")
+
+[node name="Col_MeshInstance3D6" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.62608, 0.50458, 0)
+shape = SubResource("WallCol_63")
+
+[node name="Col_MeshInstance3D7" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.61982, 0.50458, 0)
+shape = SubResource("WallCol_64")
+
+[node name="Col_MeshInstance3D8" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.56718, 0.50458, 0)
+shape = SubResource("WallCol_65")
+
+[node name="Col_MeshInstance3D9" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.44212, 0.50458, 0)
+shape = SubResource("WallCol_66")
+
+[node name="Col_MeshInstance3D10" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.41099, 0.50458, 0)
+shape = SubResource("WallCol_67")
+
+[node name="Col_MeshInstance3D11" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35835, 0.50458, 0)
+shape = SubResource("WallCol_68")
+
+[node name="Col_MeshInstance3D12" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.23329, 0.50458, 0)
+shape = SubResource("WallCol_69")
+
+[node name="Col_MeshInstance3D13" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.18336, 0.50458, 0)
+shape = SubResource("WallCol_70")
+
+[node name="Col_MeshInstance3D14" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.13072, 0.50458, 0)
+shape = SubResource("WallCol_71")
+
+[node name="Col_MeshInstance3D15" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.00566, 0.50458, 0)
+shape = SubResource("WallCol_72")
+
+[node name="Col_MeshInstance3D16" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.98334, 0.50458, 0)
+shape = SubResource("WallCol_73")
+
+[node name="Col_MeshInstance3D17" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9307, 0.50458, 0)
+shape = SubResource("WallCol_74")
+
+[node name="Col_MeshInstance3D18" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.80564, 0.50458, 0)
+shape = SubResource("WallCol_75")
+
+[node name="Col_MeshInstance3D19" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.79264, 0.50458, 0)
+shape = SubResource("WallCol_76")
+
+[node name="Col_MeshInstance3D20" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.74, 0.50458, 0)
+shape = SubResource("WallCol_77")
+
+[node name="Col_MeshInstance3D21" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok lantai 3" unique_id=990020079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.61494, 0.50458, 0)
+shape = SubResource("WallCol_78")
+
+[node name="lantai" type="StaticBody3D" parent="Map_Static/lantai 3" unique_id=1564090647]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 3/lantai" unique_id=1439575975]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 3.6324215, 7.6078296, 3.2772894)
+mesh = SubResource("BoxMesh_htemk")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 3/lantai" unique_id=146835640]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 12.494196, 7.6078296, 3.2772894)
+mesh = SubResource("BoxMesh_htemk")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 3/lantai" unique_id=616841151]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 21.834866, 7.6078296, 4.580085)
+mesh = SubResource("BoxMesh_ndcb8")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Map_Static/lantai 3/lantai" unique_id=1733593710]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 31.356703, 7.6078296, 2.0252142)
+mesh = SubResource("BoxMesh_s7kbh")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Map_Static/lantai 3/lantai" unique_id=403198853]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 40.882446, 7.6078296, 3.2772894)
+mesh = SubResource("BoxMesh_s7kbh")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 3/lantai" unique_id=990000012]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 3.6324215, 7.6078296, 3.2772894)
+shape = SubResource("BoxShape3D_BoxMesh_htemk")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 3/lantai" unique_id=990000013]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 12.494196, 7.6078296, 3.2772894)
+shape = SubResource("BoxShape3D_BoxMesh_htemk")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 3/lantai" unique_id=990000014]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 21.834866, 7.6078296, 4.580085)
+shape = SubResource("BoxShape3D_BoxMesh_ndcb8")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 3/lantai" unique_id=990000015]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 31.356703, 7.6078296, 2.0252142)
+shape = SubResource("BoxShape3D_BoxMesh_s7kbh")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 3/lantai" unique_id=990000016]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 40.882446, 7.6078296, 3.2772894)
+shape = SubResource("BoxShape3D_BoxMesh_s7kbh")
+
+[node name="tembok samping" type="StaticBody3D" parent="Map_Static/lantai 3" unique_id=97462950]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok samping" unique_id=777285340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3970923, 9.160649, 3.6045275)
+mesh = SubResource("BoxMesh_v1gn7")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok samping" unique_id=1569375447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.98558, 9.258599, 3.6045275)
+mesh = SubResource("BoxMesh_bwm73")
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok samping" unique_id=990020080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.39709, 9.16065, 3.60453)
+shape = SubResource("WallCol_79")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 3/tembok samping" unique_id=990020081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.98558, 9.2586, 3.60453)
+shape = SubResource("WallCol_80")
+
+[node name="wardrobe" parent="Map_Static/lantai 3" unique_id=1686623460 instance=ExtResource("14_ba4wr")]
+transform = Transform3D(-0.021494746, 0, 0.999769, 0, 1, 0, -0.999769, 0, -0.021494746, -0.9523965, 7.6589947, 4.9527073)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 3/wardrobe" unique_id=990010075]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 3/wardrobe/StaticBody3D" unique_id=990010076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96457, 0.76545, 0.78696)
+shape = SubResource("PropCol_lantai_3_wardrobe")
+
+[node name="door" parent="Map_Static/lantai 3" unique_id=570514252 instance=ExtResource("2_op21a")]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 2.6783106, 9.006288, 3.6184397)
+
+[node name="door2" parent="Map_Static/lantai 3" unique_id=257309079 instance=ExtResource("2_op21a")]
+transform = Transform3D(2.8345683, 0, -2.3780708, 0, 3.6999998, 0, 2.3780708, 0, 2.8345683, 4.657194, 9.006288, 5.4034796)
+
+[node name="door3" parent="Map_Static/lantai 3" unique_id=1024547713 instance=ExtResource("2_op21a")]
+transform = Transform3D(3.0876467, 0, 2.0387337, 0, 3.6999998, 0, -2.0387337, 0, 3.0876467, 6.678378, 9.006288, 4.096475)
+
+[node name="door4" parent="Map_Static/lantai 3" unique_id=126941030 instance=ExtResource("2_op21a")]
+transform = Transform3D(3.3845065, 0, -1.49503, 0, 3.6999998, 0, 1.49503, 0, 3.3845065, 9.864429, 9.006288, 4.432727)
+
+[node name="door5" parent="Map_Static/lantai 3" unique_id=620005807 instance=ExtResource("2_op21a")]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 15.457687, 9.006288, 3.6184397)
+
+[node name="door7" parent="Map_Static/lantai 3" unique_id=1834428392 instance=ExtResource("2_op21a")]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 18.520267, 9.006288, 3.6184397)
+
+[node name="door8" parent="Map_Static/lantai 3" unique_id=570561344 instance=ExtResource("2_op21a")]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 21.76301, 9.006288, 3.6184397)
+
+[node name="lantai 4" type="Node3D" parent="Map_Static" unique_id=999257015]
+
+[node name="lantai" type="StaticBody3D" parent="Map_Static/lantai 4" unique_id=1600374135]
+
+[node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000017]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 6.4488897, 10.8050785, 3.6288686)
+shape = SubResource("BoxShape3D_BoxMesh_0l1ug")
+
+[node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000018]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 0.77688694, 10.8050785, 3.6288686)
+shape = SubResource("BoxShape3D_BoxMesh_0l1ug")
+
+[node name="Col_MeshInstance3D2" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000019]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 13.158364, 10.8050785, 3.6288686)
+shape = SubResource("BoxShape3D_BoxMesh_lru0h")
+
+[node name="Col_MeshInstance3D3" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000020]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 21.29094, 10.8050785, 3.6288686)
+shape = SubResource("BoxShape3D_BoxMesh_jfenp")
+
+[node name="Col_MeshInstance3D4" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000021]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 27.761278, 10.8050785, 3.6288686)
+shape = SubResource("BoxShape3D_BoxMesh_6j7co")
+
+[node name="Col_MeshInstance3D6" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000022]
+transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 32.876038, 10.8050785, 3.6288686)
+shape = SubResource("BoxShape3D_BoxMesh_ba4wr")
+
+[node name="Sketchfab_Scene" parent="Map_Static" unique_id=1694935074 instance=ExtResource("21_rs6yn")]
+transform = Transform3D(0.1401437, 0, 5.183106, 0, 5.185, 0, -5.183106, 0, 0.1401437, 66.99803, -0.14713883, 15.627157)
+visible = false
+
+[node name="Remembered_World" type="Node3D" parent="." unique_id=990001010]
+
+[node name="Forgotten_World" type="Node3D" parent="." unique_id=990001011]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=990001012]
+environment = SubResource("Environment_dark")
+
+[node name="FadeCanvasLayer" type="CanvasLayer" parent="." unique_id=990001013]
+layer = 50
+
+[node name="ColorRect" type="ColorRect" parent="FadeCanvasLayer" unique_id=990001014]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="char no light" parent="." unique_id=990001020 instance=ExtResource("ext_char")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 14.5, 0.065, 4.5)
+
+[node name="HeadlampAttachment" type="BoneAttachment3D" parent="char no light/Armature/Skeleton3D" parent_id_path=PackedInt32Array(990001020, 820679588) index="5" unique_id=1528870642]
+transform = Transform3D(1, 1.0523163e-11, -1.7573417e-11, -1.0881914e-11, 1, -8.038588e-09, 1.745093e-11, 8.038588e-09, 1, -2.3503358e-06, 1.1098949, -0.0034455154)
+bone_name = "mixamorig_Head"
+bone_idx = 5
+script = ExtResource("24_g3ksl")
+
+[node name="HeadlampSpotLight" type="SpotLight3D" parent="char no light/Armature/Skeleton3D/HeadlampAttachment" unique_id=1994830319]
+transform = Transform3D(-0.45, 1.2156805e-08, -3.74148e-08, 0, 0.42797545, 0.13905765, 3.934025e-08, 0.13905765, -0.42797545, 0, 0.14, 0.194)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 1.4
+shadow_enabled = true
+spot_range = 10.0
+
+[node name="AnimationPlayer" parent="char no light" index="3" unique_id=1518470441]
+libraries/ = ExtResource("ext_merged_anims")
+"libraries/idle (2)" = ExtResource("ext_idle2")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=990001030 node_paths=PackedStringArray("anim_player", "visual_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.065, 4.5)
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("ext_mc")
+walk_speed = 1.35
+run_speed = 3.0
+crouch_speed = 0.8
+jump_velocity = 5.2
+anim_player = NodePath("../char no light/AnimationPlayer")
+visual_node = NodePath("../char no light")
+visual_scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=990001031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, 0)
+shape = SubResource("CapsuleShape3D_g3ksl")
+
+[node name="WallRayCast3D" type="RayCast3D" parent="Player" unique_id=990001032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+target_position = Vector3(0, 0, -0.55)
+
+[node name="WallRayBack" type="RayCast3D" parent="Player" unique_id=990001033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+target_position = Vector3(0, 0, 0.55)
+
+[node name="WallTopRayCast3D" type="RayCast3D" parent="Player" unique_id=990001034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, 0)
+target_position = Vector3(0, 0, -0.85)
+
+[node name="LedgeRayCast3D" type="RayCast3D" parent="Player" unique_id=990001035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+target_position = Vector3(0, -1.8, 0)
+
+[node name="body" type="Node3D" parent="Player" unique_id=990001036]
+
+[node name="Marker3D" type="Marker3D" parent="Player/body" unique_id=990001037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.3)
+
+[node name="HoldPoint" type="Marker3D" parent="Player/body" unique_id=990001038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.3)
+
+[node name="PlayerRimLight" type="OmniLight3D" parent="Player" unique_id=990001039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -0.35)
+light_color = Color(0.55, 0.72, 0.92, 1)
+light_energy = 1.25
+omni_range = 2.6
+omni_attenuation = 1.3
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=990001040 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 3, 10.9)
+script = ExtResource("ext_cam")
+target = NodePath("../Player")
+edge_threshold_x = 3.2
+follow_offset = Vector3(0, 3, 6.4)
+pitch_degrees = -9.5
+camera_fov = 40.0
+min_bounds = Vector3(-10, 1.8, 4)
+max_bounds = Vector3(55, 25, 35)
+use_room_zones = true
+auto_zoom_enabled = true
+zoom_min_distance = 6.0
+zoom_max_distance = 12.5
+base_fov = 40.0
+zoomed_fov = 30.0
+room_divider_enabled = false
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=990001041]
+transform = Transform3D(1, 0, 0, 0, 0.90867317, 0.41750807, 0, -0.41750807, 0.90867317, 0, 0, -0.5670786)
+current = true
+fov = 40.0
+
+[node name="VignetteLayer" type="CanvasLayer" parent="." unique_id=990002001]
+layer = 10
+
+[node name="HorrorPostRect" type="ColorRect" parent="VignetteLayer" unique_id=990002002]
+material = SubResource("ShaderMaterial_ry84g")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VignetteRect" type="ColorRect" parent="VignetteLayer" unique_id=990002003 node_paths=PackedStringArray("player", "camera")]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("ext_vignette_ctrl")
+player = NodePath("../../Player")
+camera = NodePath("../../CameraRig/Camera3D")
+inner_radius = 0.42
+outer_radius = 1.08
+vignette_opacity = 0.72
+aspect_correction = 0.7
+
+[node name="SpotLights_LampFader" type="Node3D" parent="." unique_id=990002020]
+
+[node name="SpotLight_L1_Spawn" type="SpotLight3D" parent="SpotLights_LampFader" unique_id=990002021]
+transform = Transform3D(1, 0, 0, 0, 0.087155804, 0.9961947, 0, -0.9961947, 0.087155804, 14.5, 3.4049752, 4.2)
+light_color = Color(0.95, 0.82, 0.58, 1)
+light_energy = 5.5
+light_volumetric_fog_energy = 6.5
+shadow_enabled = true
+spot_range = 14.0
+spot_attenuation = 0.85
+spot_angle = 40.0
+
+[node name="SpotLight_Stair_1_2" type="SpotLight3D" parent="SpotLights_LampFader" unique_id=990002022]
+transform = Transform3D(0.92718387, 0.35627207, -0.115759805, 0, 0.30901697, 0.95105654, 0.3746066, -0.8818043, 0.28651556, 13.563488, 4.836354, 1)
+light_color = Color(0.95, 0.8, 0.56, 1)
+light_energy = 5.8
+light_volumetric_fog_energy = 7.5
+shadow_enabled = true
+spot_range = 14.0
+spot_attenuation = 0.65
+spot_angle = 36.0
+
+[node name="OmniLight_L1_MoonRim" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=1008226494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 2.3, 1.2)
+light_color = Color(0.28, 0.42, 0.68, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 3.5
+omni_range = 9.5
+omni_attenuation = 1.4
+
+[node name="OmniLight_L1_CoolFill" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=3829402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 2.2, 1.8)
+light_color = Color(0.22, 0.46, 0.65, 1)
+light_energy = 0.95
+light_volumetric_fog_energy = 3.0
+omni_range = 9.0
+omni_attenuation = 1.4
+
+[node name="OmniLight_L2_MoonRim" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=623773344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 5.8, 1.4)
+light_color = Color(0.25, 0.38, 0.62, 1)
+light_energy = 0.95
+light_volumetric_fog_energy = 3.0
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="OmniLight_L3_MoonRim" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=850818250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 9.6, 1.4)
+light_color = Color(0.24, 0.36, 0.58, 1)
+light_energy = 0.9
+light_volumetric_fog_energy = 3.0
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="OmniLight_L2_Lamp2" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=492672451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.71, 4.871644, 4.18)
+light_color = Color(0.96, 0.8, 0.54, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+omni_range = 6.5
+omni_attenuation = 1.5
+
+[node name="OmniLight_L2_Lamp1" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=1728718204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.1, 5.3291326, 4.18)
+light_color = Color(0.96, 0.8, 0.54, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+omni_range = 6.5
+omni_attenuation = 1.5
+
+[node name="OmniLight_L2_Lamp3" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=264777407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.869, 5.125661, 4.18)
+light_color = Color(0.96, 0.8, 0.54, 1)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 7.0
+omni_attenuation = 1.5
+
+[node name="OmniLight_L2_Lamp5" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=1075968261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.871433, 5.1209993, 4.18)
+light_color = Color(0.96, 0.8, 0.54, 1)
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+distance_fade_enabled = true
+omni_range = 6.5
+omni_attenuation = 1.5
+
+[node name="OmniLight_L1_DeskLamp" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=1342673312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.135048, 1.7005856, 1.91)
+light_color = Color(1, 0.74, 0.42, 1)
+light_energy = 1.1
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+omni_range = 5.5
+omni_attenuation = 1.5
+
+[node name="MoonBeam_L3" type="SpotLight3D" parent="SpotLights_LampFader" unique_id=1094877469]
+transform = Transform3D(-0.57357645, -0.458064, 0.67910784, 0, 0.8290376, 0.5591929, -0.819152, 0.32073987, -0.47551647, 37.905437, 17.5, -5)
+light_color = Color(0.52, 0.72, 1, 1)
+light_energy = 4.393
+light_volumetric_fog_energy = 8.5
+shadow_enabled = true
+spot_range = 125.602
+spot_attenuation = 0.95
+spot_angle = 38.0
+
+[node name="RoomZones" type="Node3D" parent="." unique_id=990003001]
+
+[node name="Room_L1_Spawn" type="Area3D" parent="RoomZones" unique_id=990003002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 1.5, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("ext_room_zone")
+min_x = 16.2
+max_x = 22.5
+camera_y = 2.95
+camera_z_offset = 6.4
+room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/SpotLight_L1_Spawn"), NodePath("../../SpotLights_LampFader/SpotLight_Stair_1_2"), NodePath("../../SpotLights_LampFader/OmniLight_L1_MoonRim")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L1_Spawn" unique_id=990003003]
+shape = SubResource("BoxShape3D_zone_l1_spawn")
+
+[node name="Room_L1_Desk" type="Area3D" parent="RoomZones" unique_id=990003004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.25, 1.5, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("ext_room_zone")
+min_x = 29.0
+max_x = 41.5
+camera_y = 2.95
+camera_z_offset = 6.4
+room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L1_DeskLamp"), NodePath("../../SpotLights_LampFader/OmniLight_L1_CoolFill")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L1_Desk" unique_id=990003005]
+shape = SubResource("BoxShape3D_zone_l1_desk")
+
+[node name="Room_L2_Left" type="Area3D" parent="RoomZones" unique_id=990003006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 5.5, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("ext_room_zone")
+min_x = 8.5
+max_x = 12.8
+camera_y = 6.5
+camera_z_offset = 6.4
+room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L2_Lamp2"), NodePath("../../SpotLights_LampFader/OmniLight_L2_Lamp1"), NodePath("../../SpotLights_LampFader/OmniLight_L2_MoonRim")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L2_Left" unique_id=990003007]
+shape = SubResource("BoxShape3D_zone_l2_left")
+
+[node name="Room_L2_Right" type="Area3D" parent="RoomZones" unique_id=990003008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.15, 5.5, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("ext_room_zone")
+min_x = 21.0
+max_x = 40.5
+camera_y = 6.5
+camera_z_offset = 6.4
+room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L2_Lamp3"), NodePath("")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L2_Right" unique_id=990003009]
+shape = SubResource("BoxShape3D_zone_l2_right")
+
+[node name="Room_L3_Main" type="Area3D" parent="RoomZones" unique_id=990003010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 9.35, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("ext_room_zone")
+min_x = 3.0
+max_x = 31.5
+camera_y = 10.55
+camera_z_offset = 6.4
+room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/MoonBeam_L3"), NodePath("../../SpotLights_LampFader/OmniLight_L3_MoonRim")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L3_Main" unique_id=990003011]
+shape = SubResource("BoxShape3D_zone_l3_main")
+
+[editable path="char no light"]

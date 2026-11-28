@@ -98,6 +98,19 @@ class_name CinematicCameraRig
 @export var parkour_chase_mouse_sensitivity: float = 0.0028
 @export var parkour_chase_capture_mouse: bool = true
 
+@export_group("Room Zones (Chapter 3+)")
+## Aktifkan batas ruangan dinamis dari RoomCameraZone (false agar Chapter 1 & 2 tidak terpengaruh)
+@export var use_room_zones: bool = false
+
+@export_group("Auto-Zoom (Chapter 3+)")
+## Zoom-in halus saat Player menjauh ke belakang ruangan (false agar Chapter 1 & 2 tidak terpengaruh)
+@export var auto_zoom_enabled: bool = false
+@export var zoom_min_distance: float = 5.0
+@export var zoom_max_distance: float = 12.0
+@export var base_fov: float = 44.0
+@export var zoomed_fov: float = 32.0
+@export var zoom_smooth_speed: float = 3.5
+
 @export_group("Room Divider & Wall Occlusion")
 ## Aktifkan pembatas kamera per ruangan & fade tembok tengah jika menghalangi pandangan
 @export var room_divider_enabled: bool = true
@@ -138,6 +151,11 @@ var _current_follow_offset: Vector3 = Vector3.ZERO
 var _in_parkour_zone: bool = false
 var is_upper_floor: bool = false
 var _chase_blend: float = 0.0
+var _has_active_room_zone: bool = false
+var _active_room_min_x: float = -INF
+var _active_room_max_x: float = INF
+var _active_room_camera_y: float = 0.0
+var _active_room_z_offset: float = 0.0
 var _chase_yaw: float = -PI * 0.5
 var _chase_pitch: float = deg_to_rad(-10.5)
 var _chase_target_yaw: float = -PI * 0.5
@@ -285,10 +303,21 @@ func _setup_noise() -> void:
 	_noise_roll.seed = randi()
 
 
+func set_room_zone(p_min_x: float, p_max_x: float, p_camera_y: float, p_z_offset: float) -> void:
+	_has_active_room_zone = true
+	_active_room_min_x = p_min_x
+	_active_room_max_x = p_max_x
+	_active_room_camera_y = p_camera_y
+	_active_room_z_offset = p_z_offset
+
+
 func _clamp_bounds(pos: Vector3) -> Vector3:
 	var min_x := min_bounds.x
 	var max_x := max_bounds.x
-	if room_divider_enabled and _has_partition_wall and target != null:
+	if use_room_zones and _has_active_room_zone:
+		min_x = maxf(min_x, _active_room_min_x)
+		max_x = minf(max_x, _active_room_max_x)
+	elif room_divider_enabled and _has_partition_wall and target != null:
 		if target.global_position.x < room_divider_x:
 			max_x = minf(max_x, room1_max_cam_x)
 		else:
@@ -351,6 +380,8 @@ func _process(delta: float) -> void:
 	var in_3d_chase := _in_parkour_zone and parkour_3d_chase
 	var target_fov := parkour_chase_fov if in_3d_chase else (parkour_fov if _in_parkour_zone else camera_fov)
 	var target_follow := parkour_follow_offset if (_in_parkour_zone and not in_3d_chase and parkour_follow_offset != Vector3.ZERO) else follow_offset
+	if use_room_zones and _has_active_room_zone and _active_room_z_offset > 0.0 and not _in_parkour_zone:
+		target_follow.z = _active_room_z_offset
 
 	var blend_t := 1.0 - exp(-fov_lerp_speed * delta)
 	_current_fov = lerpf(_current_fov, target_fov, blend_t)
@@ -358,7 +389,13 @@ func _process(delta: float) -> void:
 	_chase_blend = move_toward(_chase_blend, 1.0 if in_3d_chase else 0.0, delta * 1.35)
 
 	if camera:
-		camera.fov = _current_fov
+		if auto_zoom_enabled and not _in_parkour_zone:
+			var dist := camera.global_position.distance_to(target.global_position)
+			var t := clampf((dist - zoom_min_distance) / maxf(0.01, zoom_max_distance - zoom_min_distance), 0.0, 1.0)
+			var zoom_target_fov := lerpf(base_fov, zoomed_fov, t)
+			camera.fov = lerpf(camera.fov, zoom_target_fov, clampf(delta * zoom_smooth_speed, 0.0, 1.0))
+		else:
+			camera.fov = _current_fov
 
 	# =========================================================================
 	# 2. LOOK-AHEAD & 2.5D WEIGHTED TRACKING
@@ -396,12 +433,18 @@ func _process(delta: float) -> void:
 		elif diff_y < -edge_threshold_y:
 			desired_anchor.y = target_ideal_y + edge_threshold_y
 
+		if use_room_zones and _has_active_room_zone:
+			desired_anchor.y = _active_room_camera_y
+
 		desired_anchor = _clamp_bounds(desired_anchor)
 		_camera_anchor.x = lerpf(_camera_anchor.x, desired_anchor.x, 1.0 - exp(-damp_horizontal * delta))
 		_camera_anchor.y = lerpf(_camera_anchor.y, desired_anchor.y, 1.0 - exp(-damp_vertical * delta))
 		_camera_anchor.z = lerpf(_camera_anchor.z, desired_anchor.z, 1.0 - exp(-damp_depth * delta))
 	else:
-		var direct_desired := _clamp_bounds(target.global_position + _current_follow_offset + _look_ahead_offset)
+		var direct_target := target.global_position + _current_follow_offset + _look_ahead_offset
+		if use_room_zones and _has_active_room_zone:
+			direct_target.y = _active_room_camera_y
+		var direct_desired := _clamp_bounds(direct_target)
 		_camera_anchor.x = lerpf(_camera_anchor.x, direct_desired.x, 1.0 - exp(-damp_horizontal * delta))
 		_camera_anchor.y = lerpf(_camera_anchor.y, direct_desired.y, 1.0 - exp(-damp_vertical * delta))
 		_camera_anchor.z = lerpf(_camera_anchor.z, direct_desired.z, 1.0 - exp(-damp_depth * delta))
@@ -604,7 +647,7 @@ func snap_to_room(new_position: Vector3 = Vector3.ZERO) -> void:
 	_camera_anchor = snap_pos
 	global_transform = Transform3D(Basis.IDENTITY, snap_pos)
 	if camera:
-		camera.fov = _current_fov
+		camera.fov = base_fov if auto_zoom_enabled else _current_fov
 		camera.rotation_degrees = Vector3(pitch_degrees, 0.0, 0.0)
 
 

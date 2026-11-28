@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cas47y3symu3l"
+path.s3tc="res://.godot/imported/a_forest_3_with_a_road_at_night_for_game (1)_4.png-d4990796daed254c3a4161b3e90a19cb.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "2c047ff019fb37763b7de9d00b4d4c05"
+}
+
+[deps]
+
+source_file="res://assets/chap 3/asset 1/a_forest_3_with_a_road_at_night_for_game (1)_4.png"
+dest_files=["res://.godot/imported/a_forest_3_with_a_road_at_night_for_game (1)_4.png-d4990796daed254c3a4161b3e90a19cb.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=1
+roughness/src_normal="res://a_forest_3_with_a_road_at_night_for_game (1)_4.png"
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

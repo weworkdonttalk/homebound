@@ -14,6 +14,8 @@ class_name WorldManager
 @onready var door_portal: Area3D = get_node_or_null("DoorPortal")
 
 @export var in_memory: bool = true
+@export var ambient_energy_mult: float = 1.0
+@export var vignette_boost: float = 0.0
 
 signal dimension_shifted(is_in_memory: bool)
 
@@ -173,7 +175,7 @@ func _init_runtime_atmosphere() -> void:
 func _apply_dimension_atmosphere(mem_active: bool, immediate: bool = false) -> void:
 	# Remembered = dusty warm-sepia dread; Forgotten = bleak desaturated Limbo void
 	var target_ambient := Color(0.32, 0.34, 0.40, 1.0) if mem_active else Color(0.24, 0.31, 0.44, 1.0)
-	var target_amb_energy := 0.74 if mem_active else 0.62
+	var target_amb_energy := (0.74 if mem_active else 0.62) * ambient_energy_mult
 	var target_fog_col := Color(0.05, 0.065, 0.085, 1.0) if mem_active else Color(0.035, 0.06, 0.095, 1.0)
 	var target_vfog_albedo := Color(0.75, 0.76, 0.74, 1.0) if mem_active else Color(0.55, 0.68, 0.88, 1.0)
 	var target_vfog_density := 0.0045 if mem_active else 0.0065
@@ -181,9 +183,9 @@ func _apply_dimension_atmosphere(mem_active: bool, immediate: bool = false) -> v
 	var target_contrast := 0.96 if mem_active else 0.98
 	var target_brightness := 1.18 if mem_active else 1.16
 	var target_mood := 0.0 if mem_active else 1.0
-	var target_vig_inner := 0.42 if mem_active else 0.36
-	var target_vig_outer := 1.08 if mem_active else 0.98
-	var target_vig_opacity := 0.72 if mem_active else 0.78
+	var target_vig_inner := maxf(0.22, (0.42 if mem_active else 0.36) - vignette_boost * 0.6)
+	var target_vig_outer := maxf(0.65, (1.08 if mem_active else 0.98) - vignette_boost)
+	var target_vig_opacity := minf(0.95, (0.72 if mem_active else 0.78) + vignette_boost)
 
 	if _env_tween and _env_tween.is_valid():
 		_env_tween.kill()

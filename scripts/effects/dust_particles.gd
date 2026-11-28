@@ -7,6 +7,8 @@ extends GPUParticles3D
 
 @export var player: Node3D = null
 @export var follow_player: bool = true
+@export var emission_extents: Vector3 = Vector3(18.0, 7.0, 12.0)
+@export var follow_offset_y: float = 2.5
 
 func _ready() -> void:
 	if player == null:
@@ -23,7 +25,7 @@ func _ready() -> void:
 	# Setup Process Material
 	var mat := ParticleProcessMaterial.new()
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	mat.emission_box_extents = Vector3(18.0, 7.0, 12.0)
+	mat.emission_box_extents = emission_extents
 
 	mat.direction = Vector3(0.0, 0.3, 0.0)
 	mat.spread = 180.0
@@ -88,4 +90,4 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# Partikel mengikuti posisi player agar selalu padat melayang di sekitarnya
 	if follow_player and player and is_instance_valid(player):
-		global_position = player.global_position + Vector3(0.0, 2.5, 0.0)
+		global_position = player.global_position + Vector3(0.0, follow_offset_y, 0.0)

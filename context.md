@@ -19,7 +19,9 @@
 1. **`run/main_scene`**: `res://main_menu.tscn` ([main_menu.gd](file:///home/chenlian/Projects/game/GAME/homebound/main_menu.gd), extends [zero_gravity_float.gd](file:///home/chenlian/Projects/game/GAME/homebound/zero_gravity_float.gd)).
    - Tampilan 3D karakter jatuh (`SubViewportContainer/Falling`) dan amplop bersegel (`letter_2.tscn` -> `res://source/letter.blend`, `import/blender/enabled=true`) + UI menu di kanan (`main_menu_ui.tscn`).
    - Saat tombol **NEW GAME** diklik:
-     - UI menu fade-out, `_is_dropping_out = true` menghentikan osilasi mengambang, `streak_speed` naik ke `2600.0`, karakter jatuh ke bawah (`position:y - 3.8`, `1.05s`), lalu `UIManager.fade_to_black()` & `UIManager.transition_to_scene("res://scenes/levels/chapter_1.tscn")` memindahkan scene dan melakukan fade-in dari **hitam** (`Color(0, 0, 0, 1)`).
+     - Save lama di `user://autosave.json` dibersihkan (`SaveSystem.clear_save()`), UI menu fade-out, `_is_dropping_out = true` menghentikan osilasi mengambang, `streak_speed` naik ke `2600.0`, karakter jatuh ke bawah (`position:y - 3.8`, `1.05s`), lalu `UIManager.fade_to_black()` & `UIManager.transition_to_scene("res://scenes/levels/chapter_1.tscn")` memindahkan scene dan melakukan fade-in dari **hitam** (`Color(0, 0, 0, 1)`).
+   - Saat tombol **CONTINUE** diklik (`_on_load_game_requested()`):
+     - Memuat `user://autosave.json` (fallback otomatis ke `.bak` jika file utama rusak) lewat `SaveSystem.load_save()` dan langsung melompat ke Chapter & progres terakhir; jika belum ada save valid, memanggil `MainMenuUI.show_no_save_toast()`.
 2. **Chapter 1**: `res://scenes/levels/chapter_1.tscn`
 3. **Chapter 2**: `res://scenes/levels/chapter_2.tscn` (transisi via `DoorPortal` dari puncak tangga Chapter 1 dengan efek fade putih silau portal).
    - Catatan: `scenes/levels/chapter_2_map_raw.tscn` dan `chapter_2_old_backup.tscn` masih ada sebagai referensi lama (memicu warning duplikat UID di scan editor — jangan hapus aset yang direferensikan scene tanpa izin).
@@ -41,14 +43,22 @@ Peran **`UIManager`** (mengelola UI di level gameplay tanpa mengotori `.tscn` le
   - Toggle jurnal dengan **TAB** atau **J** (`quest_guide`), animasi buka/tutup berupa **fade in / fade out** (`0.22s` / `0.18s`).
   - Kotak **OBJECTIVE** di kanan atas memakai `res://ui/torn_paper.gd` (kertas sobek gelap dengan takik kiri & lipatan pojok kanan atas) dan otomatis muncul saat objektif baru dimulai/berubah.
   - Terhubung langsung ke event gameplay **Chapter 1**:
-    1. *Kumpulkan 3 kotak mainan ke slot ABCD* (`0/3` → `3/3` via `ABCDPuzzleManager` & `PuzzleSlot.slot_filled`).
-    2. *Bawa Teddy Bear ke pressure plate* (progress saat `CarrySystem.item_picked_up`, selesai saat `PressurePlate.plate_activated` / `Chapter1PuzzleManager.puzzle_step_completed(2)`).
-    3. *Seberangi batu melayang menuju puncak* (`0/7` → `7/7` via `VoidRespawnZone.parkour_progress_updated` & `parkour_completed` pada `Rock_01_Anchor` s.d. `Rock_09_Summit`).
-    4. *Masuk ke dalam portal pintu* (selesai saat `DoorPortal.transition_started` / `transition_finished`).
+    1. *Susun 3 balok mainan ke slot yang tepat* (`0/3` → `3/3` via `ABCDPuzzleManager` & `PuzzleSlot.slot_filled`).
+    2. *Nyalakan 3 lilin sesuai petunjuk dimensi* (`0/3` → `3/3` via `CandlePuzzleManager` & `MemoryCandle`).
+    3. *Bawa Teddy Bear ke pressure plate* (progress saat `CarrySystem.item_picked_up`, selesai saat `PressurePlate.plate_activated` / `Chapter1PuzzleManager.puzzle_step_completed(2)`).
+    4. *Seberangi batu melayang menuju puncak* (`0/7` → `7/7` via `VoidRespawnZone.parkour_progress_updated` & `parkour_completed` pada `Rock_01_Anchor` s.d. `Rock_09_Summit`).
+    5. *Masuk ke dalam portal pintu* (selesai saat `DoorPortal.transition_started` / `transition_finished`).
   - Terhubung ke event gameplay **Chapter 2 (`BAB II / CLOCK` — "Menara Waktu")** via `Chapter2PuzzleManager`:
     1. *Sinkronkan 2 jam ke `12:00` (`[T]` ganti dimensi & `[E]` putar jam)* (`0/2` → `2/2` via `TwoClocksPuzzle`).
-    2. *Naik ke lantai atas & masuk ke pintu cahaya* (selesai saat `DoorPortal.transition_started` / `chapter_completed`).
+    2. *Samakan Jam Lt 1 & Lt 2 ke target jam + Safe Room Jam Antik* (`WallClocksPuzzle` pada `two_clocks_puzzle.gd`).
+    3. *Kumpulkan 3 Artefak Waktu & buka pintu ganda ruangan* (`FloatingRelic` & `RelicSocketZone`).
+    4. *Lewati pintu ganda yang terbuka & masuk ke pintu cahaya* (selesai saat `DoorPortal.transition_started` / `chapter_completed`).
     - Deskripsi tab Quest sekaligus memuat tutorial ringkas kontrol Chapter 2 agar 3D world bebas teks tutorial melayang.
+- **Dimension HUD (`scripts/core/world.gd` — `DimensionHUD`, `layer = 25`)**:
+  - Menampilkan badge `DimensionBadge` (`204×58` px di pojok kiri atas, memakai `res://ui/torn_paper.gd` dan `AmaticSC-Bold.ttf` `font_size = 30`) bertuliskan **`REMEMBERED`** (`#e8e2d4`) atau **`FORGOTTEN`** (`#ddb27a`), dilengkapi hint `[T]` (`SpecialElite-Regular.ttf` `font_size = 10`) di bawahnya serta animasi pulse halus saat berpindah dimensi.
+- **Autosave System (`scripts/core/save_system.gd` + `UIManager`)**:
+  - Penyimpanan atomik berversi (`SAVE_VERSION = 1`, `user://autosave.json` via `.tmp` + `.bak` + rename) dengan guard aman (`is_safe_to_autosave`: tidak menyimpan saat jatuh ke void, `input_enabled == false`, transisi `DoorPortal`, atau saat `TheEraser` dalam state `ATTACK`/`CUTSCENE`/`CHASE`).
+  - Menyimpan & memulihkan progres Chapter 1 & Chapter 2 secara penuh (dimensi `[T]`, posisi player, status puzzle, relic, checkpoint, pintu, serta sinkronisasi `QuestGuide`) pada milestone penting maupun interval berkala per `20` detik.
 
 ---
 
@@ -122,3 +132,12 @@ Peran **`UIManager`** (mengelola UI di level gameplay tanpa mengotori `.tscn` le
   - Menambahkan zoom kamera fokus ke jam saat `[E]` ditekan (`ClockDialStation._enter_camera_focus()` / `release_camera_focus()`, otomatis kembali setelah `1.4s` idle, saat pemain bergerak menjauh, atau saat berpindah dimensi `[T]`), serta cutscene otomatis membuka `pintu2` (`TwoClocksPuzzle._play_door_open_cutscene()` dengan `TwoClocksDoorCutsceneCam` + cahaya reveal) ketika kedua jam mencapai `12:00`.
   - Menambahkan debounce `_toggle_cooldown = 0.20` pada `WorldManager.toggle_dimension()` di `scripts/core/world.gd`. (Catatan: shader `HorrorPostRect`/`VignetteRect` di `VignetteLayer` `CanvasLayer` dan override `WorldEnvironment` runtime di `world.gd` hanya aktif saat game berjalan, bukan di 3D Viewport editor.)
 - **Verifikasi**: `script_check` valid pada seluruh skrip yang diubah, `chapter_2.tscn` disimpan via `editor_save_scene`, dan uji `godot --headless --quit-after 30 res://scenes/levels/chapter_2.tscn` bersih (`HEADLESS_CLEAN`).
+- **Cutscene Chapter 2, Kamera Jam & Portal Akhir (`two_clocks_puzzle.gd`, `clock_dial_station.gd`, `relic_socket_zone.gd`, `door_portal.gd`, `clock_animator.gd`)**:
+  - Menambahkan fokus kamera ke jam dinding Lt 1/Lt 2 & jam dalam Safe Room (`[E]`), memunculkan jam dalam Safe Room lewat cutscene keluar dari jam belakang (`1.15s`), cutscene pembukaan pintu ganda `TembokKebelahDepan`, serta memperlambat animasi rotasi jam di `clock_animator.gd`.
+  - Di `RelicSocketZone` (`TembokKebelah`), 6 platform parkour (`Sketchfab_Scene37..42`) & 10 jam raksasa muncul satu per satu dari bawah dengan fade-in + cahaya glow lalu seluruh jam miring serentak ke sudut akhir.
+  - Memperbaiki `DoorPortal` (`door_portal.gd`) agar belakang pintu memancarkan cahaya putih menyilaukan (`BlindingPortalQuad`, `BlindingPortalSpot`, `DoorInnerGlow`), kamera cutscene menjauh seukuran pintu, player otomatis berjalan masuk (`auto-walk`), lalu layar fade-out ke putih bersih.
+- **Perbaikan Error Debugger & Sistem Autosave Chapter 1 & 2 (`save_system.gd`, `wall_lamp_glow.gd`, `ui_manager.gd`, `main_menu.gd`, `main_menu_ui.gd`)**:
+  - Menghilangkan 8 error `Parameter "material" is null.` saat keluar dari Chapter 2 dengan menambahkan `_exit_tree()` di `scripts/utils/wall_lamp_glow.gd` yang mengosongkan `material_override`, serta menyamakan `navigation/3d/default_cell_size` (`0.16`) & `default_cell_height` (`0.15`) di `project.godot` dengan `chapter_2_navmesh.tres`.
+  - Membangun `SaveSystem` (`scripts/core/save_system.gd`) untuk autosave atomik Chapter 1 & 2 + tombol **CONTINUE** di Main Menu (`restore_state` & `restore_wall_state` di `two_clocks_puzzle.gd`, `restore_delivered_relics` di `relic_socket_zone.gd`, `force_collected_by` / `force_delivered_at` di `floating_relic.gd`). Terverifikasi via headless round-trip test (`SAVE_ROUNDTRIP ok`) & live playtest tanpa error.
+- **Pembaruan UI Dimensi (`scripts/core/world.gd`)**:
+  - Mengganti teks HUD `[T] Dimensi: DUNIA INGATAN / TERLUPAKAN` menjadi badge kertas sobek `TornPaper` (`204×58` px di kiri atas, `AmaticSC-Bold.ttf` `font_size = 30`, label `REMEMBERED` / `FORGOTTEN` + `[T]` kecil di bawahnya). Terverifikasi via `script_check` & screenshot live `chapter_1.tscn`.
