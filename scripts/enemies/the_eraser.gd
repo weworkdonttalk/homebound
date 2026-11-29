@@ -124,6 +124,7 @@ var _head_bone_idx: int = -1
 var _jumpscare_active: bool = false
 var _jumpscare_elapsed: float = 0.0
 var _active_jumpscare_cam: Camera3D = null
+var _jumpscare_face_light_energy := Vector2(19.0, 24.0)
 
 var _floor1_anchors: Array[Marker3D] = []
 var _floor2_anchors: Array[Marker3D] = []
@@ -1207,6 +1208,7 @@ func play_ending_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callable
 	_active_jumpscare_cam = jumpscare_cam
 	_jumpscare_elapsed = 0.0
 	_jumpscare_active = true
+	_jumpscare_face_light_energy = Vector2(5.5, 8.0)
 	if jumpscare_face_light == null or not is_instance_valid(jumpscare_face_light):
 		var fl := OmniLight3D.new()
 		fl.name = "JumpscareFaceLight"
@@ -1216,10 +1218,10 @@ func play_ending_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callable
 	jumpscare_cam.current = true
 
 	if jumpscare_face_light:
-		jumpscare_face_light.light_color = Color(1.0, 0.96, 0.92)
-		jumpscare_face_light.omni_range = 8.0
+		jumpscare_face_light.light_color = Color(0.78, 0.84, 1.0)
+		jumpscare_face_light.omni_range = 6.5
 		jumpscare_face_light.shadow_enabled = false
-		jumpscare_face_light.light_energy = 14.5
+		jumpscare_face_light.light_energy = 6.0
 
 	_spike_horror_overlay()
 	var sc_root := get_tree().current_scene if get_tree() else null
@@ -1234,9 +1236,9 @@ func play_ending_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callable
 			vig_r.set("vignette_opacity", 0.58)
 	var rim_light := OmniLight3D.new()
 	rim_light.name = "EndingJumpscareRim"
-	rim_light.light_color = Color(0.85, 0.90, 1.0)
-	rim_light.omni_range = 7.5
-	rim_light.light_energy = 10.5
+	rim_light.light_color = Color(0.55, 0.68, 0.92)
+	rim_light.omni_range = 6.0
+	rim_light.light_energy = 3.0
 	rim_light.shadow_enabled = false
 	add_child(rim_light)
 	rim_light.global_position = _get_monster_head_world_pos() - _get_monster_face_forward() * 0.95 + Vector3(0.0, 0.65, 0.0)
@@ -1270,6 +1272,7 @@ func play_ending_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callable
 	if old_rim:
 		old_rim.queue_free()
 
+	_jumpscare_face_light_energy = Vector2(19.0, 24.0)
 	if on_blackout_cb.is_valid():
 		on_blackout_cb.call()
 
@@ -1453,7 +1456,9 @@ func _update_jumpscare_frame(delta: float) -> void:
 
 	if jumpscare_face_light:
 		jumpscare_face_light.global_position = cam_pos.lerp(head_pos, 0.25) + Vector3(0.0, 0.08, 0.0)
-		jumpscare_face_light.light_energy = randf_range(19.0, 24.0)
+		jumpscare_face_light.light_energy = randf_range(
+			_jumpscare_face_light_energy.x, _jumpscare_face_light_energy.y
+		)
 
 	if visual_model:
 		visual_model.rotation_degrees = Vector3(randf_range(-2.5, 2.5), randf_range(-5.0, 5.0), randf_range(-3.0, 3.0))

@@ -68,7 +68,6 @@ func _prepare_dormant_monster() -> void:
 
 const KEY_DEFAULTS: Dictionary = {
 	"key_start": {"label": "Kunci Pembatas L1", "purpose": "Buka Pintu Koridor L1", "dim": "Always"},
-	"key_l2_locker": {"label": "Kunci Gerbang L3", "purpose": "Buka Pintu Pertama Lantai 3", "dim": "Forgotten"},
 	"key_left_trap": {"label": "Kunci Sofa L1", "purpose": "Untuk Pintu Kiri Aula L1", "dim": "Remembered"},
 	"key_right_trap": {"label": "Kunci Resepsionis", "purpose": "Untuk Pintu Kanan Aula L1", "dim": "Forgotten"},
 	"key_middle_real": {"label": "Kunci Lantai 3", "purpose": "Buka Pintu Tengah (Ruang Main Key)", "dim": "Always"},

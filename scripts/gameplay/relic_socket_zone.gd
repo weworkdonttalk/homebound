@@ -170,6 +170,9 @@ func _on_relic_arrived(relic: Node3D) -> void:
 	if not _delivered_relics.has(relic):
 		_delivered_relics.append(relic)
 	delivered_count = _delivered_relics.size()
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_KEY_PICKUP, relic.global_position, -7.0, 14.0, 0.05)
 	relic_delivered.emit(relic)
 
 	if delivered_count < required_relic_count:
@@ -179,6 +182,8 @@ func _on_relic_arrived(relic: Node3D) -> void:
 		return
 
 	is_fulfilled = true
+	if am:
+		am.play_sfx(am.SFX_PORTAL_SOLVED, -4.0, 0.03)
 	if _beacon_light:
 		_beacon_light.light_color = Color(0.55, 1.0, 0.78)
 		_beacon_light.light_energy = 2.8

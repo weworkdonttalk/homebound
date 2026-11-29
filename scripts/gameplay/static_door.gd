@@ -169,6 +169,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _rattle_locked() -> void:
 	_locked_flash_until = Time.get_ticks_msec() * 0.001 + 1.0
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_door_knock(_door_center_world)
 	var node := _hinge if _hinge else _door_leaf
 	if node == null:
 		return
@@ -191,6 +194,9 @@ func open_door() -> void:
 	if is_open or is_locked:
 		return
 	is_open = true
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_door_open(_door_center_world)
 	if _door_col:
 		_door_col.set_deferred("disabled", true)
 	var node := _hinge if _hinge else _door_leaf
@@ -205,6 +211,9 @@ func close_door() -> void:
 	if not is_open:
 		return
 	is_open = false
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_door_close(_door_center_world)
 	var node := _hinge if _hinge else _door_leaf
 	if node:
 		if _tween and _tween.is_valid():

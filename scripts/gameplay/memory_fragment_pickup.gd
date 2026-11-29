@@ -177,6 +177,9 @@ func collect() -> void:
 		return
 	is_collected = true
 	_player_near = false
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_KEY_PICKUP, global_position, -5.0, 16.0, 0.06)
 	if _prompt_label:
 		_prompt_label.visible = false
 	if _visual_core:

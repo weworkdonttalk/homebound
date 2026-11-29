@@ -698,6 +698,18 @@ height = 2.8
 [sub_resource type="BoxShape3D" id="BoxShape3D_dl33s"]
 size = Vector3(1.6, 2.6, 2.1)
 
+[sub_resource type="BoxShape3D" id="CameraEdgeGuardL1"]
+size = Vector3(35.8, 1.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="CameraEdgeGuardL2"]
+size = Vector3(41, 1.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="CameraEdgeGuardL3"]
+size = Vector3(47, 1.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="CameraEdgeGuardL4"]
+size = Vector3(39, 1.4, 0.3)
+
 [node name="world" type="Node3D" unique_id=425425802]
 script = ExtResource("ext_world")
 ambient_energy_mult = 0.48
@@ -962,6 +974,10 @@ shape = SubResource("BoxShape3D_BoxMesh_htemk")
 transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 27.231716, 0, 0)
 shape = SubResource("BoxShape3D_BoxMesh_xuc8w")
 
+[node name="CameraEdgeGuard" type="CollisionShape3D" parent="Map_Static/lantai 1/lantai"]
+position = Vector3(13, 0.76, 3.831)
+shape = SubResource("CameraEdgeGuardL1")
+
 [node name="tembok samping" type="StaticBody3D" parent="Map_Static/lantai 1" unique_id=1340628241]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok samping" unique_id=847024943]
@@ -1131,12 +1147,6 @@ transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.00099
 script = ExtResource("15_ryqsc")
 key_id = "key_right_trap"
 key_label = "Kunci Resepsionis"
-
-[node name="key4" parent="Map_Static/lantai 1" unique_id=11341534 instance=ExtResource("12_6j7co")]
-transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 28.969128, 4.1788983, 0.65314746)
-script = ExtResource("15_ryqsc")
-key_id = "key_l2_locker"
-key_label = "Kunci Gerbang L3"
 
 [node name="key5" parent="Map_Static/lantai 1" unique_id=901141340 instance=ExtResource("12_6j7co")]
 transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, -0.0042235255, 8.388394, 4.951495)
@@ -1458,6 +1468,10 @@ shape = SubResource("BoxShape3D_BoxMesh_3s20i")
 [node name="Col_MeshInstance3D5" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai" unique_id=990000011]
 transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 41.286125, 3.5504665, 3.7319555)
 shape = SubResource("BoxShape3D_BoxMesh_op21a")
+
+[node name="CameraEdgeGuard" type="CollisionShape3D" parent="Map_Static/lantai 2/lantai"]
+position = Vector3(24.2, 4.311, 7.55)
+shape = SubResource("CameraEdgeGuardL2")
 
 [node name="tembok samping" type="StaticBody3D" parent="Map_Static/lantai 2" unique_id=1078038926]
 
@@ -1937,6 +1951,10 @@ shape = SubResource("BoxShape3D_BoxMesh_s7kbh")
 transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 40.882446, 7.6078296, 3.2772894)
 shape = SubResource("BoxShape3D_BoxMesh_s7kbh")
 
+[node name="CameraEdgeGuard" type="CollisionShape3D" parent="Map_Static/lantai 3/lantai"]
+position = Vector3(22.2, 8.368, 7.1)
+shape = SubResource("CameraEdgeGuardL3")
+
 [node name="tembok samping" type="StaticBody3D" parent="Map_Static/lantai 3" unique_id=97462950]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Map_Static/lantai 3/tembok samping" unique_id=777285340]
@@ -1963,11 +1981,6 @@ transform = Transform3D(-0.021494746, 0, 0.999769, 0, 1, 0, -0.999769, 0, -0.021
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 3/wardrobe/StaticBody3D" unique_id=990010076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96457, 0.76545, 0.78696)
 shape = SubResource("PropCol_lantai_3_wardrobe")
-
-[node name="door" parent="Map_Static/lantai 3" unique_id=570514252 instance=ExtResource("2_op21a")]
-transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 2.6783106, 9.006288, 3.6184397)
-script = ExtResource("4_ick6t")
-required_key_id = "key_l2_locker"
 
 [node name="door2" parent="Map_Static/lantai 3" unique_id=257309079 instance=ExtResource("2_op21a")]
 transform = Transform3D(2.8345683, 0, -2.3780708, 0, 3.6999998, 0, 2.3780708, 0, 2.8345683, 4.657194, 9.006288, 5.4034796)
@@ -2032,6 +2045,10 @@ shape = SubResource("BoxShape3D_BoxMesh_6j7co")
 [node name="Col_MeshInstance3D6" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai" unique_id=990000022]
 transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 32.876038, 10.8050785, 3.6288686)
 shape = SubResource("BoxShape3D_BoxMesh_ba4wr")
+
+[node name="CameraEdgeGuard" type="CollisionShape3D" parent="Map_Static/lantai 4/lantai"]
+position = Vector3(16.99, 11.565, 7.45)
+shape = SubResource("CameraEdgeGuardL4")
 
 [node name="Sketchfab_Scene" parent="Map_Static" unique_id=1694935074 instance=ExtResource("21_rs6yn")]
 transform = Transform3D(0.1401437, 0, 5.183106, 0, 5.185, 0, -5.183106, 0, 0.1401437, 66.99425, -0.1932323, 15.677708)
@@ -2446,7 +2463,6 @@ shape = SubResource("BoxShape3D_zone_l3_main")
 
 [node name="Chapter3PuzzleManager" type="Node" parent="." unique_id=1121901350]
 script = ExtResource("36_g2737")
-initial_spawn_pos = null
 
 [node name="SoftResetSpawnMarker" type="Marker3D" parent="." unique_id=1187129021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.9, 0.15, 3.2)

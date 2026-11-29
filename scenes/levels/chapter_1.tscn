@@ -142,8 +142,14 @@ size = Vector3(2.7153249, 1.7755203, 2.7106266)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ry84g"]
 size = Vector3(2.3869593, 0.30133438, 4.453458)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4l0ox"]
-size = Vector3(0.7577, 0.6688, 0.9364)
+[sub_resource type="BoxShape3D" id="BoxShape3D_toy_a"]
+size = Vector3(0.681509, 0.601548, 0.84224)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_toy_b"]
+size = Vector3(0.732777, 0.646801, 0.905599)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_toy_c"]
+size = Vector3(0.592538, 0.523016, 0.732285)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ll0or"]
 transparency = 1
@@ -645,7 +651,7 @@ transform = Transform3D(1.0000191, 0, -3.2782555e-07, 0, 1, 0, 3.2782555e-07, 0,
 shape = SubResource("BoxShape3D_ry84g")
 
 [node name="PushableToyBlock" type="RigidBody3D" parent="remembered" unique_id=264515352 groups=["carryable", "climbable", "pickup", "puzzle_block"]]
-transform = Transform3D(0.78156364, 0, 0.4118955, 0, 1, 0, -0.48927385, 0, 0.6579599, 20.6612, 2.7424579, 7.860197)
+transform = Transform3D(0.8476098, 0, 0.53062, 0, 1, 0, -0.53062, 0, 0.8476098, 20.6612, 2.7424579, 7.860197)
 collision_layer = 4
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -653,19 +659,20 @@ axis_lock_angular_z = true
 linear_damp = 4.0
 angular_damp = 8.0
 script = ExtResource("21_nkwsm")
+visual_scale = Vector3(0.92208, 1, 0.776253)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="remembered/PushableToyBlock" unique_id=433961775]
-transform = Transform3D(-0.87325007, 0, 0.48727283, 0, 1, 0, -0.48728573, 0, -0.8732739, 0.0020828247, 0.3344, -0.0017938614)
-shape = SubResource("BoxShape3D_4l0ox")
+transform = Transform3D(-0.87325007, 0, 0.48727283, 0, 1, 0, -0.48728573, 0, -0.8732739, 0.001873385, 0.300774, -0.001613478)
+shape = SubResource("BoxShape3D_toy_a")
 
 [node name="BlockHiddenHint" type="MeshInstance3D" parent="remembered/PushableToyBlock" unique_id=195470999]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00234, 0.3344, 0.03454)
+transform = Transform3D(0.92208, 0, 0, 0, 1, 0, 0, 0, 0.776253, 0.002157667, 0.3344, 0.026811779)
 visible = false
 material_override = SubResource("StandardMaterial3D_ll0or")
 mesh = SubResource("BoxMesh_k0nbe")
 
 [node name="PushableToyBlock2" type="RigidBody3D" parent="remembered" unique_id=308020793 groups=["carryable", "climbable", "pickup", "puzzle_block"]]
-transform = Transform3D(0.9876174, 0, 0.39061242, 0, 1, 0, -0.6182675, 0, 0.62396234, -42.338333, 4.887557, -10.986582)
+transform = Transform3D(0.8476098, 0, 0.53062, 0, 1, 0, -0.53062, 0, 0.8476098, -42.338333, 4.887557, -10.986582)
 collision_layer = 4
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -674,19 +681,20 @@ linear_damp = 4.0
 angular_damp = 8.0
 script = ExtResource("21_nkwsm")
 block_id = "B"
+visual_scale = Vector3(1.165179, 1, 0.736143)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="remembered/PushableToyBlock2" unique_id=991352148]
-transform = Transform3D(-0.8732498, 0, 0.4872728, 0, 1, 0, -0.4872856, 0, -0.8732738, 0.00234, 0.3344, 0.03454)
-shape = SubResource("BoxShape3D_4l0ox")
+transform = Transform3D(-0.8732498, 0, 0.4872728, 0, 1, 0, -0.4872856, 0, -0.8732738, 0.002263031, 0.323401, 0.033403887)
+shape = SubResource("BoxShape3D_toy_b")
 
 [node name="BlockHiddenHint" type="MeshInstance3D" parent="remembered/PushableToyBlock2" unique_id=481864854]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00234, 0.3344, 0.03454)
+transform = Transform3D(1.165179, 0, 0, 0, 1, 0, 0, 0, 0.736143, 0.002726519, 0.3344, 0.025426379)
 visible = false
 material_override = SubResource("StandardMaterial3D_kwwm2")
 mesh = SubResource("BoxMesh_vulqq")
 
 [node name="PushableToyBlock3" type="RigidBody3D" parent="remembered" unique_id=1364406391 groups=["carryable", "climbable", "pickup", "puzzle_block"]]
-transform = Transform3D(0.7201711, 0, 0.3378812, 0, 0.8596499, 0, -0.4508409, 0, 0.5397298, -25.65833, 6.4888697, -15.259975)
+transform = Transform3D(0.8476098, 0, 0.53062, 0, 1, 0, -0.53062, 0, 0.8476098, -25.65833, 6.4888697, -15.259975)
 collision_layer = 4
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -695,13 +703,14 @@ linear_damp = 4.0
 angular_damp = 8.0
 script = ExtResource("21_nkwsm")
 block_id = "C"
+visual_scale = Vector3(0.849649, 0.85965, 0.636767)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="remembered/PushableToyBlock3" unique_id=2053062717]
-transform = Transform3D(-0.8732498, 0, 0.4872728, 0, 1, 0, -0.4872856, 0, -0.8732738, 0.00234, 0.3344, 0.03454)
-shape = SubResource("BoxShape3D_4l0ox")
+transform = Transform3D(-0.8732498, 0, 0.4872728, 0, 1, 0, -0.4872856, 0, -0.8732738, 0.001829931, 0.261508, 0.02701104)
+shape = SubResource("BoxShape3D_toy_c")
 
 [node name="BlockHiddenHint" type="MeshInstance3D" parent="remembered/PushableToyBlock3" unique_id=1169471590]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00234, 0.3344, 0.03454)
+transform = Transform3D(0.849649, 0, 0, 0, 0.85965, 0, 0, 0, 0.636767, 0.001988179, 0.287467, 0.021993932)
 visible = false
 material_override = SubResource("StandardMaterial3D_uvekm")
 mesh = SubResource("BoxMesh_tw85o")

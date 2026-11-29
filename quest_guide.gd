@@ -39,11 +39,10 @@ var _quests: Array[Dictionary] = [
 	{
 		"title": "Rumah Seribu Pintu",
 		"chapter": "BAB III  /  CORRIDOR OF DOORS",
-		"description": "Temukan kunci untuk membuka pintu koridor, pecahkan irama Gema Pintu di Lantai 2 ([E]), lalu cari jalan ke Lantai 3 untuk membuka ruang Main Key di Lantai 1 dan kabur lewat tembok ujung timur!",
+		"description": "Pecahkan irama Gema Pintu di Lantai 2 ([E]), capai Lantai 3, lalu ambil kunci di lemari untuk membuka ruang Main Key di Lantai 1. Hati-hati, di antara pintu-pintu yang ada, beberapa menyimpan jebakan. Kabur lewat tembok ujung timur!",
 		"objectives": [
 			{"text": "Ambil kunci pertama di Lantai 1 untuk membuka pintu koridor", "complete": false, "progress": ""},
 			{"text": "Naik ke Lantai 2 dan ketuk 1 Gema Pintu sesuai iramanya ([E])", "complete": false, "progress": ""},
-			{"text": "Cari kunci di Lantai 2 ([T]) untuk membuka pintu Lantai 3", "complete": false, "progress": ""},
 			{"text": "Ambil kunci di lemari Lantai 3 untuk membuka ruang Main Key di Lantai 1", "complete": false, "progress": ""},
 			{"text": "Bawa Main Key ke tembok ujung timur Lantai 1 untuk keluar", "complete": false, "progress": ""},
 		],

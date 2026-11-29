@@ -102,7 +102,6 @@ func _setup_players() -> void:
 	_heartbeat_player.bus = &"SFX"
 	add_child(_heartbeat_player)
 
-	# Continuous concrete footstep loop player (Chapter 2 & Chapter 3)
 	_concrete_step_player = AudioStreamPlayer.new()
 	_concrete_step_player.name = "ConcreteStepPlayer"
 	_concrete_step_player.bus = &"SFX"

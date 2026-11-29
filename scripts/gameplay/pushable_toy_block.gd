@@ -11,19 +11,15 @@ class_name PushableToyBlock
 		block_id = val.to_upper()
 		if is_inside_tree():
 			_setup_block_badge()
+@export var visual_scale: Vector3 = Vector3.ONE
 var is_locked_in_slot: bool = false
 var hint_mesh: MeshInstance3D = null
 var _badge_label: Label3D = null
 var _visual_scale: Vector3 = Vector3.ONE
-var _scale_normalized: bool = false
 
 
 func _enter_tree() -> void:
-	# Jolt only accepts uniform body scale. Move a non-uniform instance scale
-	# onto the visual children and bake it into the collision shape.
-	if Engine.is_editor_hint() or _scale_normalized:
-		return
-	_normalize_physics_scale()
+	_visual_scale = visual_scale
 
 
 func _ready() -> void:
@@ -48,66 +44,6 @@ func _ready() -> void:
 	_setup_hint_mesh()
 	_setup_block_badge()
 	_connect_world_dimension()
-
-
-func _normalize_physics_scale() -> void:
-	var scale := transform.basis.get_scale()
-	if scale.is_equal_approx(Vector3.ONE):
-		_visual_scale = Vector3.ONE
-		_scale_normalized = true
-		return
-
-	_visual_scale = scale
-	var rot := transform.basis.orthonormalized()
-	var sm := Basis.from_scale(scale)
-
-	# Keep the visual size: apply the old body scale to every visual child.
-	for child in get_children():
-		if child is CollisionShape3D:
-			continue
-		var visual := child as Node3D
-		if visual:
-			visual.transform = Transform3D(sm * visual.transform.basis, sm * visual.transform.origin)
-
-	# The body itself becomes rotation-only so Jolt accepts it.
-	transform.basis = rot
-
-	# Bake the scale into the collision shapes, using the same uniform
-	# average Jolt applies when it encounters a non-uniform body scale.
-	var u := (scale.x + scale.y + scale.z) / 3.0
-	for child in get_children():
-		if child is CollisionShape3D:
-			var col := child as CollisionShape3D
-			col.transform.origin = col.transform.origin * u
-			if col.shape:
-				col.shape = _scaled_shape(col.shape, u)
-
-	_scale_normalized = true
-
-
-func _scaled_shape(shape: Shape3D, u: float) -> Shape3D:
-	var dup := shape.duplicate() as Shape3D
-	if dup is BoxShape3D:
-		var box := dup as BoxShape3D
-		box.size *= u
-	elif dup is SphereShape3D:
-		var sphere := dup as SphereShape3D
-		sphere.radius *= u
-	elif dup is CylinderShape3D:
-		var cylinder := dup as CylinderShape3D
-		cylinder.radius *= u
-		cylinder.height *= u
-	elif dup is CapsuleShape3D:
-		var capsule := dup as CapsuleShape3D
-		capsule.radius *= u
-		capsule.height *= u
-	elif dup is ConvexPolygonShape3D:
-		var convex := dup as ConvexPolygonShape3D
-		var points := convex.points
-		for i in points.size():
-			points[i] *= u
-		convex.points = points
-	return dup
 
 
 func _setup_block_badge() -> void:

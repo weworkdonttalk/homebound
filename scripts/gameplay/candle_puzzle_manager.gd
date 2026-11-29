@@ -53,18 +53,25 @@ func _on_candle_interacted(candle: Node) -> void:
 
 	var expected_order := _lit_count + 1
 	var order := int(candle.get("sequence_order"))
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
 	if order == expected_order:
 		candle.call("set_lit", true)
+		if am:
+			am.play_sfx_3d(am.SFX_KEY_PICKUP, (candle as Node3D).global_position, -7.0, 14.0, 0.06)
 		_lit_count += 1
 		candle_progress_updated.emit(_lit_count, total_candles)
 		print("[CandlePuzzle] Lilin #%d menyala (%d/%d)" % [order, _lit_count, total_candles])
 
 		if _lit_count >= total_candles:
 			_is_solved = true
+			if am:
+				am.play_sfx(am.SFX_PORTAL_SOLVED, -5.0, 0.04)
 			print("[CandlePuzzle] 3/3 Lilin menyala berurutan! Segel Teddy Bear terbuka!")
 			puzzle_completed.emit()
 			_unlock_teddy_bear()
 	else:
+		if am:
+			am.play_sfx(am.SFX_SHIFT_FAIL, -6.0, 0.03)
 		print("[CandlePuzzle] Urutan salah (nyalakan #%d, seharusnya #%d). Semua lilin padam!" % [order, expected_order])
 		_lit_count = 0
 		for c in _candles:

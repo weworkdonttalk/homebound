@@ -303,6 +303,15 @@ size = Vector3(0.7, 11, 9)
 [sub_resource type="BoxShape3D" id="BoxShape3D_rp4ki"]
 size = Vector3(0.7, 1.4128418, 8.744728)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_CameraEdgeGuard_Main"]
+size = Vector3(56, 4, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_CameraEdgeGuard_Room2Lower"]
+size = Vector3(56, 4, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_CameraEdgeGuard_Room2Upper"]
+size = Vector3(51, 4, 0.3)
+
 [sub_resource type="Environment" id="Environment_kqdd5"]
 background_mode = 1
 background_color = Color(0.012, 0.014, 0.02, 1)
@@ -1333,6 +1342,18 @@ shape = SubResource("BoxShape3D_r2right_ufront")
 transform = Transform3D(-0.022345515, 0, -0.9997503, 0, 1, 0, 0.9997503, 0, -0.022345515, 68.45565, 7.610505, -8.586574)
 shape = SubResource("BoxShape3D_rp4ki")
 
+[node name="CameraEdgeGuard_MainFloor" type="CollisionShape3D" parent="RoomBoundaries" unique_id=955811395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2, 13.35)
+shape = SubResource("BoxShape3D_CameraEdgeGuard_Main")
+
+[node name="CameraEdgeGuard_Room2Lower" type="CollisionShape3D" parent="RoomBoundaries" unique_id=623912596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.42, 2, 12.85)
+shape = SubResource("BoxShape3D_CameraEdgeGuard_Room2Lower")
+
+[node name="CameraEdgeGuard_Room2Upper" type="CollisionShape3D" parent="RoomBoundaries" unique_id=1915286432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.92, 8.2987, 12.6)
+shape = SubResource("BoxShape3D_CameraEdgeGuard_Room2Upper")
+
 [node name="remembered" type="Node3D" parent="." unique_id=478510393]
 
 [node name="forgotten" type="Node3D" parent="." unique_id=305695499]
@@ -1893,13 +1914,12 @@ collision_mask = 3
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TembokKebelahDepan/TriggerArea" unique_id=1982003011]
 shape = SubResource("BoxShape3D_sliding_trigger_front")
 
-[node name="DoorPortal" type="Area3D" parent="." unique_id=1635775709 node_paths=PackedStringArray("door_inner_glow", "interaction_prompt")]
+[node name="DoorPortal" type="Area3D" parent="." unique_id=1635775709 node_paths=PackedStringArray("door_inner_glow")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 174.4, 8.76, 4.7)
 script = ExtResource("56_6cbox")
 target_scene_path = "res://scenes/levels/chapter_3.tscn"
 trigger_distance_threshold = 2.4
 door_inner_glow = NodePath("DoorInnerGlow")
-interaction_prompt = NodePath("")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DoorPortal" unique_id=1982001001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25008965, 1.3166323, 1.2052002)

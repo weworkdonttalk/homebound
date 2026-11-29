@@ -72,6 +72,7 @@ func _on_body_exited(body: Node3D) -> void:
 
 func _press_plate() -> void:
 	is_pressed = true
+	_play_plate_sfx()
 
 	# Animasi penurunan pelat via Tween
 	if plate_mesh:
@@ -98,6 +99,7 @@ func _on_press_complete() -> void:
 
 func _release_plate() -> void:
 	is_pressed = false
+	_play_plate_sfx()
 	plate_deactivated.emit()
 
 	# Kembalikan pelat ke posisi awal
@@ -107,6 +109,12 @@ func _release_plate() -> void:
 		_press_tween = create_tween()
 		_press_tween.tween_property(plate_mesh, "position", plate_original_position, plate_press_duration)
 		_press_tween.play()
+
+
+func _play_plate_sfx() -> void:
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_KAYU_HIT, global_position, -12.0, 10.0, 0.08)
 
 
 ## Inisialisasi awal SpotLight_Meja7 agar padam

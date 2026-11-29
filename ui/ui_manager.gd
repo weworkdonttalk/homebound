@@ -688,8 +688,6 @@ func _describe_ch3_key(key_id: String) -> String:
 	match key_id:
 		"key_start":
 			return "Membawa Kunci Aula — Buka pintu pembatas lorong Lantai 1"
-		"key_l2_locker":
-			return "Membawa Kunci Gerbang L3 — Buka pintu pertama di Lantai 3"
 		"key_left_trap":
 			return "Membawa Kunci Sofa L1 — Untuk Pintu Kiri aula L1 (Hati-hati!)"
 		"key_right_trap":
@@ -710,12 +708,10 @@ func _on_ch3_carried_key_changed(new_key_id: String, _old_key_id: String, mgr: N
 	var obj_idx := 2
 	if new_key_id == "key_start":
 		obj_idx = 0
-	elif new_key_id == "key_l2_locker":
-		obj_idx = 2
 	elif new_key_id == "key_middle_real" or new_key_id == "key_left_trap" or new_key_id == "key_right_trap":
-		obj_idx = 3
+		obj_idx = 2
 	elif new_key_id == "key_main_exit":
-		obj_idx = 4
+		obj_idx = 3
 	_quest_guide.set_objective_progress(2, obj_idx, desc)
 	_quest_guide.show_objective_toast(obj_idx)
 	if is_instance_valid(mgr):
@@ -753,24 +749,22 @@ func _on_ch3_main_key_revealed() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
 	_quest_guide.set_objective_completed(2, 2, true)
-	_quest_guide.set_objective_completed(2, 3, true)
 	_quest_guide.set_objective_progress(2, 3, "Ruang Main Key terbuka!")
-	_quest_guide.show_objective_toast(4)
+	_quest_guide.show_objective_toast(3)
 
 
 func _on_ch3_main_key_obtained() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
 	_quest_guide.set_objective_completed(2, 2, true)
-	_quest_guide.set_objective_completed(2, 3, true)
-	_quest_guide.set_objective_progress(2, 4, "Bawa Main Key ke tembok ujung timur Lantai 1!")
-	_quest_guide.show_objective_toast(4)
+	_quest_guide.set_objective_progress(2, 3, "Bawa Main Key ke tembok ujung timur Lantai 1!")
+	_quest_guide.show_objective_toast(3)
 
 
 func _on_ch3_completed() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	for i in range(5):
+	for i in range(4):
 		_quest_guide.set_objective_completed(2, i, true)
 	_quest_guide.visible = false
 	for node in get_tree().root.find_children("*", "CanvasLayer", true, false):
@@ -781,7 +775,7 @@ func _on_ch3_completed() -> void:
 func _on_ch3_full_reset() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	for i in range(5):
+	for i in range(4):
 		_quest_guide.set_objective_completed(2, i, false)
 		_quest_guide.set_objective_progress(2, i, "")
 	_quest_guide.show_objective_toast(0)

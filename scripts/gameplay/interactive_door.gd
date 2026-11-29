@@ -75,13 +75,13 @@ func _find_hinge(node: Node) -> Node3D:
 
 func open_door() -> void:
 	if is_locked:
-		_play_sfx(sfx_locked)
+		_play_sfx(sfx_locked, &"locked")
 		return
 	if is_open:
 		return
 
 	is_open = true
-	_play_sfx(sfx_open)
+	_play_sfx(sfx_open, &"open")
 
 	if anim_player and (anim_player.has_animation("buka") or anim_player.has_animation("open")):
 		var anim_name = "buka" if anim_player.has_animation("buka") else "open"
@@ -101,7 +101,7 @@ func close_door() -> void:
 		return
 
 	is_open = false
-	_play_sfx(sfx_close)
+	_play_sfx(sfx_close, &"close")
 
 	if anim_player and (anim_player.has_animation("tutup") or anim_player.has_animation("close")):
 		var anim_name = "tutup" if anim_player.has_animation("tutup") else "close"
@@ -129,7 +129,19 @@ func _apply_open_state_instant() -> void:
 	if hinge_node:
 		hinge_node.rotation_degrees = _base_rotation + Vector3(0, open_angle_degrees, 0)
 
-func _play_sfx(stream: AudioStream) -> void:
+func _play_sfx(stream: AudioStream, fallback_kind: StringName) -> void:
 	if stream and _audio_player:
 		_audio_player.stream = stream
 		_audio_player.play()
+		return
+
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am == null:
+		return
+	match fallback_kind:
+		&"open":
+			am.play_door_open(global_position)
+		&"close":
+			am.play_door_close(global_position)
+		_:
+			am.play_door_knock(global_position)

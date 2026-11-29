@@ -331,6 +331,10 @@ func collect(player: CharacterBody3D) -> bool:
 	if player.has_method("add_floating_relic"):
 		player.call("add_floating_relic", self)
 
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_KEY_PICKUP, global_position, -5.0, 16.0, 0.06)
+
 	visible = true
 	if _glow_light:
 		_glow_light.light_energy = base_light_energy

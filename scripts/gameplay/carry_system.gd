@@ -94,6 +94,9 @@ func pick_up(item: RigidBody3D) -> bool:
 
 	# 3. Mainkan animasi bawa barang (Carrying)
 	_play_carry_animation(true)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_KEY_PICKUP, item.global_position, -7.0, 12.0, 0.06)
 
 	item_picked_up.emit(item)
 	return true
@@ -137,6 +140,9 @@ func drop(override_position: Variant = null) -> bool:
 
 	# Hentikan animasi bawa, kembali ke normal
 	_play_carry_animation(false)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_KAYU_HIT, drop_position, -11.0, 12.0, 0.1)
 
 	item_dropped.emit(item, drop_position)
 	return true
