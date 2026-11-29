@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8ow2wqsdqo22"
-path.s3tc="res://.godot/imported/gear_clock_10.png-800eae967c57e76981a22c843f122687.s3tc.ctex"
+path="res://.godot/imported/gear_clock_10.png-800eae967c57e76981a22c843f122687.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "72b0c9c3eb1bdc4888d59c0fcc1bfe4c"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/gear_clock_10.png"
-dest_files=["res://.godot/imported/gear_clock_10.png-800eae967c57e76981a22c843f122687.s3tc.ctex"]
+dest_files=["res://.godot/imported/gear_clock_10.png-800eae967c57e76981a22c843f122687.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

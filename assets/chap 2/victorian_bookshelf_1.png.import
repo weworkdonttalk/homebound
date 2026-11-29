@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgnne0q4tx8vx"
-path.s3tc="res://.godot/imported/victorian_bookshelf_1.png-afaefec5cc97cf8768b3a327a4243b8d.s3tc.ctex"
+path="res://.godot/imported/victorian_bookshelf_1.png-afaefec5cc97cf8768b3a327a4243b8d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "2a80afab3d828a4860d864dd70205ddd"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/victorian_bookshelf_1.png"
-dest_files=["res://.godot/imported/victorian_bookshelf_1.png-afaefec5cc97cf8768b3a327a4243b8d.s3tc.ctex"]
+dest_files=["res://.godot/imported/victorian_bookshelf_1.png-afaefec5cc97cf8768b3a327a4243b8d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

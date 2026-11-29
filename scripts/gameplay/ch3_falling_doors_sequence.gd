@@ -133,7 +133,12 @@ func _drop_single_door(idx: int, d: Node3D, rest_pos: Vector3) -> void:
 
 
 func _emit_impact_feedback(impact_pos: Vector3) -> void:
-	Chapter3PuzzleManager.play_tone(self, 54.0, 38.0, 0.36, 9.5, -2.0, 0.45, impact_pos)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_DOOR_SLAM, impact_pos, 3.0, 35.0)
+		am.play_sfx_3d(am.SFX_KAYU_HIT, impact_pos, 2.0, 30.0)
+	else:
+		Chapter3PuzzleManager.play_tone(self, 54.0, 38.0, 0.36, 9.5, -2.0, 0.45, impact_pos)
 	var scene_root := get_tree().current_scene if get_tree() else null
 	if scene_root == null:
 		return

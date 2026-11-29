@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://r5ho3g8k0qym"
-path.s3tc="res://.godot/imported/lowpoly_cardboard_box_0.png-83f488659dff3b288e0851b040ca19c5.s3tc.ctex"
+path="res://.godot/imported/lowpoly_cardboard_box_0.png-83f488659dff3b288e0851b040ca19c5.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "a391cda3936fbc34d96fadd7642f6bfd"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 3/asset 2/lowpoly_cardboard_box_0.png"
-dest_files=["res://.godot/imported/lowpoly_cardboard_box_0.png-83f488659dff3b288e0851b040ca19c5.s3tc.ctex"]
+dest_files=["res://.godot/imported/lowpoly_cardboard_box_0.png-83f488659dff3b288e0851b040ca19c5.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

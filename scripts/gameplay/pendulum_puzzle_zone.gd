@@ -80,7 +80,7 @@ func _build_exit_portal() -> void:
 	portal.position = Vector3(174.4, 8.76, 4.7)
 	portal.rotation_degrees.y = -90.0
 	portal.set_script(portal_script)
-	portal.set("target_scene_path", "res://main_menu.tscn")
+	portal.set("target_scene_path", "res://scenes/levels/chapter_3.tscn")
 	portal.set("is_locked", false)
 	portal.set("trigger_distance_threshold", 2.4)
 

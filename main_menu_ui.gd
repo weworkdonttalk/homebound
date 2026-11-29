@@ -157,11 +157,18 @@ func _apply_layout() -> void:
 			scrim.fill_from = Vector2(0.0, 0.0)
 			scrim.fill_to = Vector2(1.0, 0.0)
 
-	_toast_label.custom_minimum_size.x = minf(block_width - 56.0, 300.0)
-	_dialog.custom_minimum_size.x = clampf(block_width * 0.95, 318.0, 460.0)
+	_toast_label.custom_minimum_size.x = minf(block_width - 56.0, 380.0)
+	_toast_label.add_theme_font_size_override("font_size", int(clampf(vw * 0.013, 20.0, 26.0)))
+	_dialog.custom_minimum_size.x = clampf(block_width * 1.05, 380.0, 540.0)
 	_dialog_title.add_theme_font_size_override(
-		"font_size", int(clampf(vw * 0.020, 26.0, 36.0))
+		"font_size", int(clampf(vw * 0.022, 30.0, 42.0))
 	)
+	var dialog_body := %DialogBody as Label
+	if dialog_body:
+		dialog_body.add_theme_font_size_override("font_size", int(clampf(vw * 0.012, 18.0, 24.0)))
+	var modal_btn_size := int(clampf(vw * 0.015, 22.0, 30.0))
+	_stay_button.add_theme_font_size_override("font_size", modal_btn_size)
+	_leave_button.add_theme_font_size_override("font_size", modal_btn_size)
 	if _toast.visible:
 		_position_toast.call_deferred()
 

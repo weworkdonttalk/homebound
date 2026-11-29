@@ -946,6 +946,13 @@ func _play_l2_double_door_cutscene(from_inside: bool) -> void:
 func _play_wall_clock_sfx(is_chime: bool) -> void:
 	if DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		if is_chime:
+			am.play_sfx(am.SFX_PORTAL_SOLVED, -5.0)
+		else:
+			am.play_clock_turn(-12.0)
+		return
 	var sample_rate := 22050
 	var dur := 0.55 if is_chime else 0.08
 	var frames := int(sample_rate * dur)

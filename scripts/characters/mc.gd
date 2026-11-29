@@ -110,6 +110,10 @@ var jump_buffer_timer := 0.0
 var jump_cooldown_timer := 0.0
 var has_jumped := false
 
+var _step_timer: float = 0.0
+var _was_on_floor: bool = true
+var _prev_vel_y: float = 0.0
+
 var tinggi_berdiri := 1.8
 var tinggi_jongkok := 0.9
 var pos_y_collision_awal := 0.9
@@ -167,9 +171,18 @@ func exit_3d_mode() -> void:
 	is_3d_mode = false
 	active_3d_camera = null
 
+func _exit_tree() -> void:
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.stop_concrete_footstep()
+
+
 func set_input_enabled(enabled: bool) -> void:
 	input_enabled = enabled
 	if not enabled:
+		var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+		if am:
+			am.stop_concrete_footstep()
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_use_latched_basis = false
@@ -457,24 +470,53 @@ func setup_ui_hint() -> void:
 	canvas.layer = 20
 	add_child(canvas)
 
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	center.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	center.offset_top = -150.0
+	center.offset_bottom = -96.0
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.name = "InteractPanel"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.012, 0.016, 0.028, 0.88)
+	style.border_color = Color(0.631373, 0.172549, 0.172549, 0.72)
+	style.set_border_width_all(1)
+	style.border_width_left = 3
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 24.0
+	style.content_margin_top = 10.0
+	style.content_margin_right = 24.0
+	style.content_margin_bottom = 10.0
+	panel.add_theme_stylebox_override("panel", style)
+	panel.visible = false
+	center.add_child(panel)
+
 	hint_label = Label.new()
 	hint_label.name = "HintLabel"
 	hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint_label.anchors_preset = Control.PRESET_BOTTOM_WIDE
-	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hint_label.offset_bottom = -80.0
 	hint_label.text = "[E] Ambil"
 
 	var settings := LabelSettings.new()
-	settings.font_size = 20
-	settings.font_color = Color(0.95, 0.95, 1.0)
-	settings.outline_size = 6
-	settings.outline_color = Color(0.05, 0.05, 0.08, 0.9)
+	var font_res := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	if font_res:
+		settings.font = font_res
+	settings.font_size = 24
+	settings.font_color = Color("e8e2d4")
+	settings.outline_size = 3
+	settings.outline_color = Color(0.02, 0.03, 0.05, 0.9)
 	hint_label.label_settings = settings
 	hint_label.visible = false
-	canvas.add_child(hint_label)
+	hint_label.visibility_changed.connect(func() -> void:
+		if is_instance_valid(panel):
+			panel.visible = hint_label.visible
+	)
+	panel.add_child(hint_label)
 
 
 # =====================================
@@ -1230,6 +1272,9 @@ func _physics_process(delta: float) -> void:
 		coyote_timer = 0.0
 		jump_buffer_timer = 0.0
 		jump_cooldown_timer = JUMP_COOLDOWN
+		var am = get_node_or_null("/root/AudioManager")
+		if am:
+			am.play_sfx_3d(am.SFX_JUMP, global_position, -8.0, 14.0)
 
 	# Variable Jump Cut
 	if Input.is_action_just_released("ui_accept") and velocity.y > 0.0:
@@ -1266,6 +1311,21 @@ func _physics_process(delta: float) -> void:
 		body.rotation.y = lerp_angle(body.rotation.y, target_angle, TURN_SPEED * delta)
 
 	move_and_slide()
+
+	# Audio: Landing impact & footsteps
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		if not _was_on_floor and is_on_floor() and _prev_vel_y < -2.2:
+			am.play_sfx_3d(am.SFX_JUMP, global_position, -5.0, 16.0)
+
+		var scene_path := get_tree().current_scene.scene_file_path.to_lower() if (get_tree() and get_tree().current_scene) else ""
+		var use_concrete_steps := ("chapter_2" in scene_path) or ("chapter_3" in scene_path)
+		var can_step := is_on_floor() and not sedang_memanjat and not sedang_mantle and not is_in_wardrobe and input_enabled
+		var h_spd := Vector2(velocity.x, velocity.z).length()
+		var step_path := am.SFX_STEP_CONCRETE if use_concrete_steps else am.SFX_STEP_WOOD
+		am.update_footstep_loop(step_path, can_step and h_spd > 0.35, sedang_lari, sedang_jongkok)
+	_was_on_floor = is_on_floor()
+	_prev_vel_y = velocity.y
 
 	# Dorong objek fisika yang bisa digeser ketika berjalan menabraknya langsung
 	if objek_ditarik == null and is_on_floor():

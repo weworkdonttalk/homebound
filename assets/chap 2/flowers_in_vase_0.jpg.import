@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmqrnuoxcbaxx"
-path.s3tc="res://.godot/imported/flowers_in_vase_0.jpg-24e6bced5ccb5bd42fd9f851563a21a8.s3tc.ctex"
+path="res://.godot/imported/flowers_in_vase_0.jpg-24e6bced5ccb5bd42fd9f851563a21a8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "abaeb2e09a9725d93936dec32ea27fce"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/flowers_in_vase_0.jpg"
-dest_files=["res://.godot/imported/flowers_in_vase_0.jpg-24e6bced5ccb5bd42fd9f851563a21a8.s3tc.ctex"]
+dest_files=["res://.godot/imported/flowers_in_vase_0.jpg-24e6bced5ccb5bd42fd9f851563a21a8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

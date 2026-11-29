@@ -454,6 +454,8 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 			_base_hinge_rotation = door_hinge.rotation_degrees
 
 	var swing_dur := maxf(open_duration, 1.45)
+	var split_ctrl := get_node_or_null("ExitSplitWallController")
+	var light_gate := find_child("PortalLightGate", true, false)
 	tw.chain().tween_callback(func():
 		is_open = true
 		door_opened.emit()
@@ -461,6 +463,10 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 			_blinding_spot.visible = true
 		if door_inner_glow:
 			door_inner_glow.light_color = Color(1.0, 1.0, 1.0)
+		if split_ctrl and split_ctrl.has_method("animate_wall_split"):
+			split_ctrl.call("animate_wall_split", swing_dur)
+		if light_gate and light_gate.has_method("turn_on"):
+			light_gate.call("turn_on", swing_dur)
 	)
 
 	if door_hinge:
@@ -470,7 +476,8 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 			.set_trans(Tween.TRANS_SINE)\
 			.set_ease(Tween.EASE_IN_OUT)
 	else:
-		push_warning("[DoorPortal] door_hinge is null — skipping door swing!")
+		if split_ctrl == null:
+			push_warning("[DoorPortal] door_hinge is null — skipping door swing!")
 		tw.tween_interval(swing_dur)
 
 	if door_inner_glow:

@@ -451,40 +451,41 @@ transform = Transform3D(14, 0, 0, 0, 1, 0, 0, 0, 13, -34, -0.99, 1.8)
 
 [node name="Clue_ABCD_Sequence" type="Label3D" parent="forgotten" unique_id=1592138146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8, 5.5, -2.2)
-modulate = Color(0.42, 0.88, 1, 0.96)
-outline_modulate = Color(0.02, 0.06, 0.12, 0.95)
+modulate = Color(0.91, 0.886, 0.83, 1)
+outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 text = "URUTAN BALOK
 
 I  =  [ C ]
 II =  [ A ]
 III = [ B ]"
-font_size = 68
+font_size = 64
+outline_size = 12
 
 [node name="CandleClue_1" type="Label3D" parent="forgotten" unique_id=109331981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.925156, 5.1465826, -10.995316)
 billboard = 1
-modulate = Color(0.4, 0.86, 1, 0.96)
-outline_modulate = Color(0.02, 0.06, 0.14, 0.95)
+modulate = Color(0.866, 0.698, 0.478, 0.96)
+outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 text = "III"
-font_size = 96
+font_size = 104
 outline_size = 14
 
 [node name="CandleClue_2" type="Label3D" parent="forgotten" unique_id=1388267301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5.7276497, -15.542967)
 billboard = 1
-modulate = Color(0.4, 0.86, 1, 0.96)
-outline_modulate = Color(0.02, 0.06, 0.14, 0.95)
+modulate = Color(0.866, 0.698, 0.478, 0.96)
+outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 text = "I"
-font_size = 96
+font_size = 104
 outline_size = 14
 
 [node name="CandleClue_3" type="Label3D" parent="forgotten" unique_id=1130684088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.758593, 3.586783, 5.0831866)
 billboard = 1
-modulate = Color(0.4, 0.86, 1, 0.96)
-outline_modulate = Color(0.02, 0.06, 0.14, 0.95)
+modulate = Color(0.866, 0.698, 0.478, 0.96)
+outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 text = "II"
-font_size = 96
+font_size = 104
 outline_size = 14
 
 [node name="remembered" type="Node3D" parent="." unique_id=1186491258]
@@ -1403,10 +1404,12 @@ shape = SubResource("BoxShape3D_xkoul")
 
 [node name="OccluderPartition" type="OccluderInstance3D" parent="." unique_id=990030001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 5.5, 4)
+visible = false
 occluder = SubResource("BoxOccluder3D_ch1_wall")
 
 [node name="OccluderFloor" type="OccluderInstance3D" parent="." unique_id=990030002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -0.2, 4)
+visible = false
 occluder = SubResource("BoxOccluder3D_ch1_floor")
 
 [node name="TutorialHintHUD" type="CanvasLayer" parent="." unique_id=598533564]

@@ -49,20 +49,23 @@ func _setup_block_badge() -> void:
 	_badge_label.position = Vector3(0.0, 0.95, 0.0)
 	_badge_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_badge_label.text = "[ %s ]" % block_id
-	_badge_label.font_size = 54
-	_badge_label.outline_size = 10
-	_badge_label.outline_modulate = Color(0.04, 0.04, 0.06, 0.95)
+	var font_res := load("res://fonts/AmaticSC-Bold.ttf") as Font
+	if font_res:
+		_badge_label.font = font_res
+	_badge_label.font_size = 70
+	_badge_label.outline_size = 12
+	_badge_label.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 	_badge_label.no_depth_test = false
 
 	match block_id:
 		"A":
-			_badge_label.modulate = Color(0.95, 0.72, 0.42, 0.95)
+			_badge_label.modulate = Color("ddb27a")
 		"B":
-			_badge_label.modulate = Color(0.86, 0.84, 0.78, 0.95)
+			_badge_label.modulate = Color("e8e2d4")
 		"C":
-			_badge_label.modulate = Color(0.56, 0.80, 0.98, 0.95)
+			_badge_label.modulate = Color("d8746a")
 		_:
-			_badge_label.modulate = Color(0.9, 0.9, 0.9, 0.95)
+			_badge_label.modulate = Color("e8e2d4")
 
 
 func _setup_visual() -> void:

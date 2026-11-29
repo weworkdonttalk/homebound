@@ -272,17 +272,21 @@ func _trigger_horror_flash() -> void:
 
 
 func _play_stinger_audio() -> void:
-	if stinger_audio == null:
-		return
-	var asp := AudioStreamPlayer.new()
-	asp.stream = stinger_audio
-	asp.volume_db = -2.0
-	add_child(asp)
-	asp.finished.connect(func() -> void:
-		if is_instance_valid(asp):
-			asp.queue_free()
-	)
-	asp.play()
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if stinger_audio != null:
+		var asp := AudioStreamPlayer.new()
+		asp.stream = stinger_audio
+		asp.volume_db = -2.0
+		asp.bus = &"TheEraser"
+		add_child(asp)
+		asp.finished.connect(func() -> void:
+			if is_instance_valid(asp):
+				asp.queue_free()
+		)
+		asp.play()
+	elif am:
+		am.play_sfx(am.SFX_ERASER_EXPOSE_HIT, 2.0, 0.0, &"TheEraser")
+		am.play_sfx(am.SFX_ERASER_DRONE, 0.0, 0.0, &"TheEraser")
 
 
 func _finish_cutscene(player: CharacterBody3D, cut_cam: Camera3D, prev_fov: float) -> void:

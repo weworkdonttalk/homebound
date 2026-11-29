@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do6md04vsweik"
-path.s3tc="res://.godot/imported/case_boxes_0.png-8368a1a3b91bbc8fd94b5720833ac71a.s3tc.ctex"
+path="res://.godot/imported/case_boxes_0.png-8368a1a3b91bbc8fd94b5720833ac71a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "4c268dbf36b96a04d02d86bae8c16de6"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/case_boxes_0.png"
-dest_files=["res://.godot/imported/case_boxes_0.png-8368a1a3b91bbc8fd94b5720833ac71a.s3tc.ctex"]
+dest_files=["res://.godot/imported/case_boxes_0.png-8368a1a3b91bbc8fd94b5720833ac71a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

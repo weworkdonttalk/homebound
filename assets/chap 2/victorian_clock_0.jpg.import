@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2ma61rms6hx3"
-path.s3tc="res://.godot/imported/victorian_clock_0.jpg-94fec6304e6c7e922d2a3e05822206c1.s3tc.ctex"
+path="res://.godot/imported/victorian_clock_0.jpg-94fec6304e6c7e922d2a3e05822206c1.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "7224fe1df7ccb9d976dc7b156f15cf95"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/victorian_clock_0.jpg"
-dest_files=["res://.godot/imported/victorian_clock_0.jpg-94fec6304e6c7e922d2a3e05822206c1.s3tc.ctex"]
+dest_files=["res://.godot/imported/victorian_clock_0.jpg-94fec6304e6c7e922d2a3e05822206c1.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

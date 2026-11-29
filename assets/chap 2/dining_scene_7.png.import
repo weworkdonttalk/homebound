@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1ttrefolsflb"
-path.s3tc="res://.godot/imported/dining_scene_7.png-5464da09ab095379426d6bbde5513bb7.s3tc.ctex"
+path="res://.godot/imported/dining_scene_7.png-5464da09ab095379426d6bbde5513bb7.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "13f783688c5a44d73e416a3d99135c25"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/dining_scene_7.png"
-dest_files=["res://.godot/imported/dining_scene_7.png-5464da09ab095379426d6bbde5513bb7.s3tc.ctex"]
+dest_files=["res://.godot/imported/dining_scene_7.png-5464da09ab095379426d6bbde5513bb7.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

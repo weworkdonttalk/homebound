@@ -83,11 +83,14 @@ func _setup_prompt_label() -> void:
 		_prompt_label.name = "SocketPromptLabel"
 		_prompt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_prompt_label.no_depth_test = true
-		_prompt_label.font_size = 32
-		_prompt_label.outline_size = 8
-		_prompt_label.pixel_size = 0.0085
-		_prompt_label.modulate = Color(1.0, 0.9, 0.65, 1.0)
-		_prompt_label.outline_modulate = Color(0.04, 0.03, 0.06, 0.95)
+		var font_res := load("res://fonts/SpecialElite-Regular.ttf") as Font
+		if font_res:
+			_prompt_label.font = font_res
+		_prompt_label.font_size = 44
+		_prompt_label.outline_size = 10
+		_prompt_label.pixel_size = 0.0075
+		_prompt_label.modulate = Color("e8e2d4")
+		_prompt_label.outline_modulate = Color(0.02, 0.03, 0.05, 0.96)
 		_prompt_label.position = Vector3(0.4, 2.2, 0.0)
 		add_child(_prompt_label)
 	_prompt_label.text = "Pasang 3 Artefak Waktu (0/%d)" % required_relic_count

@@ -37,6 +37,11 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_camera_framing)
 	_update_camera_framing()
 
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_bgm(am.BGM_TITLE, 1.5, -13.0)
+		am.stop_ambience(1.0)
+
 
 func _connect_ui() -> void:
 	if ui == null:
@@ -50,6 +55,9 @@ func _connect_ui() -> void:
 
 
 func _on_new_game_requested() -> void:
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx(am.SFX_UI_CLICK, -2.0)
 	if _starting_game:
 		return
 	_starting_game = true
@@ -110,6 +118,9 @@ func _enter_chapter_scene(scene_path: String, pending_save: Dictionary, fall_tw:
 
 
 func _on_load_game_requested() -> void:
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx(am.SFX_UI_CLICK, -2.0)
 	if _starting_game:
 		return
 	var save_data: Dictionary = SaveSystem.load_save()
@@ -185,9 +196,16 @@ func _update_camera_framing() -> void:
 	# The panel sits to the right in landscape, so the character is composed
 	# left of center. In a portrait/narrow window the panel moves to the bottom
 	# and the camera shifts its lens to keep the falling character in view.
-	if _camera == null:
-		return
 	var viewport_size := get_viewport().get_visible_rect().size
-	var narrow := viewport_size.x < 900.0 or viewport_size.x / viewport_size.y < 1.30
-	_camera.h_offset = -0.78 if narrow else 0.0
-	_camera.v_offset = -0.38 if narrow else 0.0
+	var narrow := viewport_size.x < 900.0 or viewport_size.x / maxf(viewport_size.y, 1.0) < 1.30
+	if _camera != null:
+		_camera.h_offset = -0.78 if narrow else 0.0
+		_camera.v_offset = -0.38 if narrow else 0.0
+	if not _is_dropping_out:
+		streak_area_min_x = clampf(viewport_size.x * 0.04, 24.0, 120.0)
+		streak_area_width = viewport_size.x * (0.92 if narrow else 0.50)
+		streak_length_min = clampf(viewport_size.y * 0.08, 45.0, 130.0)
+		streak_length_max = clampf(viewport_size.y * 0.24, 150.0, 320.0)
+		streak_thickness = clampf(viewport_size.y / 680.0, 1.2, 2.2)
+		streak_speed = clampf(viewport_size.y * 1.45, 900.0, 2000.0)
+		_sync_wind_streak_settings()

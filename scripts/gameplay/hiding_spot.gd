@@ -135,12 +135,18 @@ func _activate_crouch_hide(player: CharacterBody3D) -> void:
 	_active_player = player
 	if player.has_method("set_hiding_state"):
 		player.call("set_hiding_state", true, self, false)
+	var am = get_node_or_null("/root/AudioManager")
+	if am:
+		am.play_heartbeat(false)
 	player_entered_hiding.emit(player, self)
 
 
 func _deactivate_crouch_hide(player: CharacterBody3D) -> void:
 	if _active_player == player:
 		_active_player = null
+	var am = get_node_or_null("/root/AudioManager")
+	if am:
+		am.stop_heartbeat()
 	if player and is_instance_valid(player) and player.has_method("set_hiding_state"):
 		player.call("set_hiding_state", false, self, false)
 		player_exited_hiding.emit(player, self)
@@ -205,6 +211,12 @@ func enter_wardrobe(player: CharacterBody3D) -> bool:
 	if player.has_method("set_hiding_state"):
 		player.call("set_hiding_state", true, self, true)
 
+	var am = get_node_or_null("/root/AudioManager")
+	if am:
+		am.play_door_close(global_position)
+		am.play_sfx(am.SFX_BREATH_SCARED, -6.0)
+		am.play_heartbeat(true)
+
 	_enter_peek_camera_and_vignette()
 	player_entered_hiding.emit(player, self)
 	return true
@@ -217,6 +229,11 @@ func exit_wardrobe(player: CharacterBody3D) -> bool:
 	_active_player = null
 
 	_exit_peek_camera_and_vignette(target_player)
+
+	var am = get_node_or_null("/root/AudioManager")
+	if am:
+		am.play_door_open(global_position)
+		am.stop_heartbeat()
 
 	if target_player and is_instance_valid(target_player):
 		var col_shape := target_player.get_node_or_null("CollisionShape3D") as CollisionShape3D

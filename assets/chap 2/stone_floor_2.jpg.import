@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c864qmvkvy55u"
-path.s3tc="res://.godot/imported/stone_floor_2.jpg-1a8ca2746b33102265829c0494712e79.s3tc.ctex"
+path="res://.godot/imported/stone_floor_2.jpg-1a8ca2746b33102265829c0494712e79.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "5c0f39be4c787020e4b96fd0cdb89dd0"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 2/stone_floor_2.jpg"
-dest_files=["res://.godot/imported/stone_floor_2.jpg-1a8ca2746b33102265829c0494712e79.s3tc.ctex"]
+dest_files=["res://.godot/imported/stone_floor_2.jpg-1a8ca2746b33102265829c0494712e79.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

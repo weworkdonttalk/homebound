@@ -39,10 +39,14 @@ func _setup_lock_label() -> void:
 	_lock_label.text = locked_hint
 	_lock_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_lock_label.no_depth_test = true
-	_lock_label.font_size = 34
-	_lock_label.outline_size = 8
-	_lock_label.modulate = Color(1.0, 0.55, 0.45, 1.0)
-	_lock_label.outline_modulate = Color(0.05, 0.04, 0.05, 0.95)
+	var font_res := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	if font_res:
+		_lock_label.font = font_res
+	_lock_label.font_size = 44
+	_lock_label.outline_size = 10
+	_lock_label.pixel_size = 0.0075
+	_lock_label.modulate = Color(1.0, 0.58, 0.48, 1.0)
+	_lock_label.outline_modulate = Color(0.02, 0.03, 0.05, 0.96)
 	_lock_label.position = Vector3(0.0, 1.3, 0.0)
 	_lock_label.visible = false
 	add_child(_lock_label)

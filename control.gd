@@ -57,7 +57,7 @@ func _build_cards() -> void:
 		row.add_child(key_group)
 		for key_name in mapping["keys"]:
 			var key_cap := PanelContainer.new()
-			key_cap.custom_minimum_size = Vector2(maxf(42.0, key_name.length() * 13.0 + 18.0), 42.0)
+			key_cap.custom_minimum_size = Vector2(maxf(52.0, key_name.length() * 16.0 + 22.0), 50.0)
 			key_cap.add_theme_stylebox_override("panel", _make_key_style())
 			key_group.add_child(key_cap)
 
@@ -67,7 +67,7 @@ func _build_cards() -> void:
 			key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			key_label.add_theme_color_override("font_color", TEXT_COLOR)
 			key_label.add_theme_font_override("font", KEY_FONT)
-			key_label.add_theme_font_size_override("font_size", 18)
+			key_label.add_theme_font_size_override("font_size", 23)
 			key_cap.add_child(key_label)
 
 		var action_label := Label.new()
@@ -76,7 +76,7 @@ func _build_cards() -> void:
 		action_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		action_label.add_theme_color_override("font_color", MUTED_COLOR)
 		action_label.add_theme_font_override("font", TITLE_FONT)
-		action_label.add_theme_font_size_override("font_size", 30)
+		action_label.add_theme_font_size_override("font_size", 36)
 		row.add_child(action_label)
 		_cards.append(card)
 		_action_labels.append(action_label)
@@ -85,25 +85,26 @@ func _build_cards() -> void:
 
 func _make_card_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.043, 0.058, 0.96)
-	style.border_color = Color(0.65, 0.68, 0.72, 0.20)
+	style.bg_color = Color(0.012, 0.016, 0.028, 0.94)
+	style.border_color = Color(0.631373, 0.172549, 0.172549, 0.35)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 16.0
+	style.border_width_left = 3
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 18.0
 	style.content_margin_top = 12.0
-	style.content_margin_right = 16.0
+	style.content_margin_right = 18.0
 	style.content_margin_bottom = 12.0
 	return style
 
 
 func _make_key_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.10, 0.12, 1.0)
-	style.border_color = Color(0.72, 0.73, 0.74, 0.42)
+	style.bg_color = Color(0.08, 0.09, 0.12, 1.0)
+	style.border_color = Color(0.91, 0.886, 0.83, 0.42)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(3)
-	style.content_margin_left = 7.0
-	style.content_margin_right = 7.0
+	style.content_margin_left = 9.0
+	style.content_margin_right = 9.0
 	return style
 
 
@@ -115,13 +116,13 @@ func _apply_layout() -> void:
 	var height := viewport_size.y
 	var narrow := width < 850.0 or width / height < 1.25
 	var side_margin := maxf(width * 0.07, 22.0)
-	var title_size := int(clampf(width * (0.10 if narrow else 0.075), 48.0, 96.0))
+	var title_size := int(clampf(width * (0.10 if narrow else 0.075), 54.0, 108.0))
 	var columns := 1 if narrow else 2
 	var gap := 18.0
 	var content_width := minf(width - side_margin * 2.0, 1120.0)
 	var content_x := (width - content_width) * 0.5
 	var card_width := content_width if columns == 1 else (content_width - gap) * 0.5
-	var card_height := clampf(height * 0.13, 78.0, 96.0)
+	var card_height := clampf(height * 0.13, 82.0, 104.0)
 
 	_title.position = Vector2(side_margin, height * 0.045)
 	_title.size = Vector2(content_width, title_size * 1.45)
@@ -138,4 +139,4 @@ func _apply_layout() -> void:
 	for card in _cards:
 		card.custom_minimum_size = Vector2(card_width, card_height)
 	for action_label in _action_labels:
-		action_label.add_theme_font_size_override("font_size", int(clampf(width * 0.030, 24.0, 34.0)))
+		action_label.add_theme_font_size_override("font_size", int(clampf(width * 0.030, 28.0, 40.0)))

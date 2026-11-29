@@ -25,8 +25,8 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.anchor_left = 0.0
 	center.anchor_right = 1.0
-	center.anchor_top = 0.79
-	center.anchor_bottom = 0.865
+	center.anchor_top = 0.835
+	center.anchor_bottom = 0.915
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(center)
 
@@ -36,14 +36,15 @@ func _ready() -> void:
 	_panel.modulate.a = 0.0
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.012, 0.016, 0.028, 0.82)
-	style.border_color = Color(0.631373, 0.172549, 0.172549, 0.55)
+	style.bg_color = Color(0.012, 0.016, 0.028, 0.88)
+	style.border_color = Color(0.631373, 0.172549, 0.172549, 0.68)
 	style.set_border_width_all(1)
+	style.border_width_left = 3
 	style.set_corner_radius_all(2)
-	style.content_margin_left = 18.0
-	style.content_margin_top = 7.0
-	style.content_margin_right = 18.0
-	style.content_margin_bottom = 7.0
+	style.content_margin_left = 28.0
+	style.content_margin_top = 12.0
+	style.content_margin_right = 28.0
+	style.content_margin_bottom = 12.0
 	_panel.add_theme_stylebox_override("panel", style)
 	center.add_child(_panel)
 
@@ -53,8 +54,8 @@ func _ready() -> void:
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.add_theme_font_override("font", FONT_MAIN)
-	_label.add_theme_font_size_override("font_size", 13)
-	_label.add_theme_color_override("font_color", Color("e8e2d4", 0.9))
+	_label.add_theme_font_size_override("font_size", 22)
+	_label.add_theme_color_override("font_color", Color("e8e2d4", 0.95))
 	_panel.add_child(_label)
 
 

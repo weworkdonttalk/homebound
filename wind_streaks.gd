@@ -35,7 +35,7 @@ extends Control
 ## Maximum X coordinate for line spawning.
 ## Keeping this around 500.0 ensures streaks only surround the character & envelope,
 ## leaving the right-aligned menu text ("JUDUL", "NEW GAME", etc.) completely clear.
-@export_range(100.0, 1152.0, 10.0) var streak_area_width: float = 500.0
+@export_range(100.0, 2600.0, 10.0) var streak_area_width: float = 880.0
 
 @export_group("Streak Dimensions & Sketchy Aesthetic")
 ## Minimum vertical length of an individual streak line in pixels.

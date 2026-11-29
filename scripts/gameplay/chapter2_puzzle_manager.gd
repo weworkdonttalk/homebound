@@ -242,18 +242,21 @@ static func find_player(from: Node) -> CharacterBody3D:
 	return from.get_tree().root.find_child("Player", true, false) as CharacterBody3D
 
 
-static func create_prompt_label(parent: Node3D, local_pos: Vector3, color: Color = Color(1.0, 0.94, 0.78, 1.0), font_size: int = 34) -> Label3D:
+static func create_prompt_label(parent: Node3D, local_pos: Vector3, color: Color = Color("e8e2d4"), font_size: int = 44) -> Label3D:
 	var lbl := Label3D.new()
 	lbl.name = "InteractionPrompt"
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.no_depth_test = true
 	lbl.render_priority = 12
 	lbl.outline_render_priority = 11
+	var font_res := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	if font_res:
+		lbl.font = font_res
 	lbl.font_size = font_size
-	lbl.outline_size = 8
-	lbl.pixel_size = 0.0085
+	lbl.outline_size = 10
+	lbl.pixel_size = 0.0075
 	lbl.modulate = color
-	lbl.outline_modulate = Color(0.04, 0.04, 0.06, 0.95)
+	lbl.outline_modulate = Color(0.02, 0.03, 0.05, 0.96)
 	lbl.position = local_pos
 	lbl.visible = false
 	parent.add_child(lbl)

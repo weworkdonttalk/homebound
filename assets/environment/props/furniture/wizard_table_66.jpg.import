@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbjoc7vb5dcvn"
-path.s3tc="res://.godot/imported/wizard_table_66.jpg-2443e57e6bef65e92a445a19c30bf5f7.s3tc.ctex"
+path="res://.godot/imported/wizard_table_66.jpg-2443e57e6bef65e92a445a19c30bf5f7.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "85a95fd33b06323245af8927c5b7af4f"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/props/furniture/wizard_table_66.jpg"
-dest_files=["res://.godot/imported/wizard_table_66.jpg-2443e57e6bef65e92a445a19c30bf5f7.s3tc.ctex"]
+dest_files=["res://.godot/imported/wizard_table_66.jpg-2443e57e6bef65e92a445a19c30bf5f7.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

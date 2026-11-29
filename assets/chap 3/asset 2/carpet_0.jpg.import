@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbb712r5hp0lh"
-path.s3tc="res://.godot/imported/carpet_0.jpg-a6addf3461cb5db79ea2e6a5622ce95e.s3tc.ctex"
+path="res://.godot/imported/carpet_0.jpg-a6addf3461cb5db79ea2e6a5622ce95e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "5641727b7e80bac7ce3ceb429abd55fc"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/chap 3/asset 2/carpet_0.jpg"
-dest_files=["res://.godot/imported/carpet_0.jpg-a6addf3461cb5db79ea2e6a5622ce95e.s3tc.ctex"]
+dest_files=["res://.godot/imported/carpet_0.jpg-a6addf3461cb5db79ea2e6a5622ce95e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

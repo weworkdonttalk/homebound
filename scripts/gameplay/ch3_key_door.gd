@@ -12,8 +12,10 @@ extends Node3D
 @export var interact_range: float = 2.9
 @export var unlocks_nav_link_path: NodePath = NodePath("")
 @export var main_key_spawn_offset: Vector3 = Vector3(0.0, 0.25, 0.72)
+@export var open_duration: float = 0.85
 
 var is_open: bool = false
+var _is_opening_cutscene: bool = false
 var _hinge: Node3D = null
 var _col: CollisionShape3D = null
 var _center: Vector3 = Vector3.ZERO
@@ -76,8 +78,14 @@ func _on_dimension_shifted(in_memory: bool) -> void:
 		_clue_light.light_energy = 0.72 if door_role == "MAIN_KEY_SPAWN" else 0.52
 
 
+func _current_center() -> Vector3:
+	if _col and is_instance_valid(_col):
+		return _col.global_position
+	return _center
+
+
 func _process(_delta: float) -> void:
-	if is_open:
+	if is_open or _is_opening_cutscene or not is_visible_in_tree():
 		_set_hint(false)
 		return
 	if _player == null or not is_instance_valid(_player):
@@ -86,8 +94,9 @@ func _process(_delta: float) -> void:
 	if Chapter2PuzzleManager.is_player_busy(_player):
 		_set_hint(false)
 		return
-	var d := Vector2(_player.global_position.x - _center.x, _player.global_position.z - _center.z).length()
-	var vert_ok := absf(_player.global_position.y - _center.y) < 3.0
+	var c := _current_center()
+	var d := Vector2(_player.global_position.x - c.x, _player.global_position.z - c.z).length()
+	var vert_ok := absf(_player.global_position.y - c.y) < 3.0
 	_set_hint(vert_ok and d <= interact_range)
 
 
@@ -102,20 +111,20 @@ func _set_hint(active: bool) -> void:
 		if is_in_group("ch3_priority_interact"):
 			remove_from_group("ch3_priority_interact")
 	if _player and _player.has_method("set_custom_interact_hint"):
-		var has_key := _manager != null and _manager.has_key(required_key_id)
+		var has_key := required_key_id.is_empty() or (_manager != null and _manager.has_key(required_key_id))
 		var msg := "[E] Buka Pintu" if has_key else "[E] Pintu Terkunci (Butuh Kunci)"
 		_player.call("set_custom_interact_hint", self, msg if active else "")
 
 
 func try_priority_interact() -> bool:
-	if is_open or not _hint_active:
+	if is_open or _is_opening_cutscene or not _hint_active:
 		return false
 	try_open()
 	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_open or not _hint_active:
+	if is_open or _is_opening_cutscene or not _hint_active:
 		return
 	if Chapter2PuzzleManager.is_interact_pressed(event):
 		try_open()
@@ -123,21 +132,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func try_open() -> bool:
-	if is_open:
+	if is_open or _is_opening_cutscene:
 		return true
-	if _manager and _manager.has_key(required_key_id):
-		_manager.consume_active_key()
+	var can_open := required_key_id.is_empty() or (_manager != null and _manager.has_key(required_key_id))
+	if can_open:
+		if not required_key_id.is_empty() and _manager:
+			_manager.consume_active_key()
 		if door_role == "TRAP_JUMPSCARE":
 			_trigger_trap_sequence()
 			return true
-		open_door(true)
-		if door_role == "MAIN_KEY_SPAWN":
-			var spawn_pos := Vector3(_center.x, maxf(_center.y - 0.85, 0.35), _center.z) + main_key_spawn_offset
-			_manager.reveal_main_key(spawn_pos)
+		_run_open_cutscene()
 		return true
 
 	# Locked rattle feedback
-	Chapter3PuzzleManager.play_tone(self, 160.0, 95.0, 0.14, 18.0, -5.0, 0.35, _center)
+	var c := _current_center()
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_door_knock(c)
+	else:
+		Chapter3PuzzleManager.play_tone(self, 160.0, 95.0, 0.14, 18.0, -5.0, 0.35, c)
 	if _hinge:
 		if _tween and _tween.is_valid():
 			_tween.kill()
@@ -148,20 +161,65 @@ func try_open() -> bool:
 	return false
 
 
+func _run_open_cutscene() -> void:
+	_is_opening_cutscene = true
+	_set_hint(false)
+	var c := _current_center()
+	var on_after := Callable()
+	var hold_dur := 0.85
+	if door_role == "MAIN_KEY_SPAWN" and _manager:
+		hold_dur = 1.35
+		on_after = func(_cam: Camera3D, _light: OmniLight3D) -> void:
+			_manager.reveal_main_key(null)
+	await Chapter3PuzzleManager.play_ch3_door_cutscene(self, self, c, _player, 0.85, hold_dur, on_after)
+	_is_opening_cutscene = false
+
+
+func unlock_and_open() -> void:
+	open_door(true)
+
+
 func _trigger_trap_sequence() -> void:
-	is_open = true
+	_is_opening_cutscene = true
 	_set_hint(false)
 	if _clue_light:
 		_clue_light.light_energy = 0.0
-	Chapter3PuzzleManager.play_tone(self, 115.0, 72.0, 0.45, 5.5, -2.0, 0.55, _center)
-	if _hinge:
-		if _tween and _tween.is_valid():
-			_tween.kill()
-		_tween = create_tween()
-		_tween.tween_property(_hinge, "rotation_degrees:y", _base_y + open_angle_degrees * 0.72, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await get_tree().create_timer(0.24).timeout
+	var c := _current_center()
+
+	if _player:
+		Chapter2PuzzleManager.set_player_cutscene_lock(_player, true)
+	var scene_root := get_tree().current_scene if get_tree() else null
+	var rig := scene_root.find_child("CameraRig", true, false) as Node3D if scene_root else null
+	if rig and "_is_focusing" in rig:
+		rig.set("_is_focusing", true)
+	if rig and "is_cutscene_override" in rig:
+		rig.set("is_cutscene_override", true)
+
+	var preview_cam: Camera3D = null
+	if DisplayServer.get_name() != "headless":
+		var front_dir := (_player.global_position - c) if _player else global_transform.basis.z
+		front_dir.y = 0.0
+		front_dir = front_dir.normalized() if front_dir.length_squared() > 0.01 else Vector3.BACK
+		preview_cam = Camera3D.new()
+		preview_cam.name = "TrapDoorPreviewCam"
+		preview_cam.fov = 46.0
+		add_child(preview_cam)
+		preview_cam.global_position = c + front_dir * 2.6 + Vector3(0.0, 0.35, 0.0)
+		preview_cam.look_at(c + Vector3(0.0, 0.15, 0.0), Vector3.UP)
+		preview_cam.current = true
+
+	open_door(true)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_sfx_3d(am.SFX_DOOR_CREAK_OPEN, c, 1.0, 20.0)
+
+	await get_tree().create_timer(0.55).timeout
+	if is_instance_valid(preview_cam):
+		preview_cam.queue_free()
+
 	if is_inside_tree() and _manager:
-		_manager.trigger_trap_door_jumpscare_and_reset(self, name)
+		await _manager.trigger_trap_door_jumpscare_and_reset(self, name)
+	_is_opening_cutscene = false
 
 
 func open_door(play_sfx: bool = true) -> void:
@@ -180,18 +238,25 @@ func open_door(play_sfx: bool = true) -> void:
 	if _manager and required_key_id == "key_start":
 		_manager.mark_initial_door_unlocked()
 
+	var c := _current_center()
 	if play_sfx:
-		Chapter3PuzzleManager.play_tone(self, 340.0, 190.0, 0.38, 7.5, -5.0, 0.25, _center)
+		var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+		if am:
+			am.play_door_open(c)
+			am.play_sfx(am.SFX_UI_UNLOCK, -4.0)
+		else:
+			Chapter3PuzzleManager.play_tone(self, 340.0, 190.0, 0.38, 7.5, -5.0, 0.25, c)
 	if _hinge:
 		if _tween and _tween.is_valid():
 			_tween.kill()
 		_tween = create_tween()
-		_tween.tween_property(_hinge, "rotation_degrees:y", _base_y + open_angle_degrees, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_hinge, "rotation_degrees:y", _base_y + open_angle_degrees, open_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func reset_door() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
+	_is_opening_cutscene = false
 	_set_hint(false)
 	restore_open(false)
 

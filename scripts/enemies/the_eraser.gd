@@ -74,6 +74,7 @@ enum State { PATROL, CHASE, INVESTIGATE, ATTACK, STUNNED, CUTSCENE }
 @onready var jumpscare_face_light: Light3D = find_child("JumpscareFaceLight", true, false) as Light3D
 
 var current_state: int = State.PATROL
+var _step_timer: float = 0.0
 
 var _playback: AnimationNodeStateMachinePlayback = null
 var _player: CharacterBody3D = null
@@ -425,6 +426,20 @@ func _physics_process(delta: float) -> void:
 			_process_cutscene(delta)
 
 	move_and_slide()
+
+	# Audio: monster heavy footsteps when moving
+	if velocity.length() > 0.4 and current_state in [State.PATROL, State.CHASE, State.INVESTIGATE]:
+		_step_timer += delta
+		var step_interval := 0.48 if current_state == State.CHASE else 0.82
+		if _step_timer >= step_interval:
+			_step_timer = 0.0
+			var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+			if am:
+				var vol := 0.0 if current_state == State.CHASE else -6.0
+				am.play_sfx_3d(am.SFX_ERASER_STOMP, global_position, vol, 25.0, 0.08, &"TheEraser")
+	else:
+		_step_timer = 0.40
+
 	if use_chapter2_safe_room and global_position.y >= 5.0 and global_position.x < 59.35 and (_is_player_in_safe_room() or _is_safe_door_locked()):
 		global_position.x = 59.35
 		velocity.x = maxf(velocity.x, 0.0)
@@ -946,6 +961,13 @@ func _change_state(next_state: int) -> void:
 	_safe_room_wait_timer = 0.0
 	if next_state != State.CHASE:
 		_set_camera_chase_shake(0.0)
+
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		if next_state == State.CHASE:
+			am.start_chase()
+		else:
+			am.stop_chase()
 	match next_state:
 		State.PATROL:
 			_was_player_hidden = false
@@ -1034,6 +1056,10 @@ func trigger_trap_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callabl
 
 	_face_point(hit_player.global_position, 1.0, 1.0)
 	_change_state(State.STUNNED)
+	if anim_tree and not anim_tree.active:
+		anim_tree.active = true
+	if _playback == null and anim_tree:
+		_playback = anim_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 	if _playback:
 		_playback.start(&"Attack")
 
@@ -1352,7 +1378,8 @@ func _compute_safe_jumpscare_cam_pos(head_pos: Vector3, face_fwd: Vector3, desir
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
 			var hit_pt: Vector3 = hit.get("position", head_pos + face_fwd * desired_dist)
-			safe_dist = clampf(head_pos.distance_to(hit_pt) - 0.18, 0.42, desired_dist)
+			var hit_d := head_pos.distance_to(hit_pt) - 0.18
+			safe_dist = clampf(hit_d, 0.58, desired_dist)
 	return head_pos + face_fwd * safe_dist
 
 
@@ -1444,17 +1471,20 @@ func _restore_horror_overlay(saved: Dictionary, dur: float) -> void:
 
 
 func _play_jumpscare_stinger() -> void:
-	if jumpscare_stinger == null:
-		return
-	var asp := AudioStreamPlayer.new()
-	asp.stream = jumpscare_stinger
-	asp.volume_db = 0.0
-	add_child(asp)
-	asp.finished.connect(func() -> void:
-		if is_instance_valid(asp):
-			asp.queue_free()
-	)
-	asp.play()
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if jumpscare_stinger != null:
+		var asp := AudioStreamPlayer.new()
+		asp.stream = jumpscare_stinger
+		asp.volume_db = 2.0
+		asp.bus = &"TheEraser"
+		add_child(asp)
+		asp.finished.connect(func() -> void:
+			if is_instance_valid(asp):
+				asp.queue_free()
+		)
+		asp.play()
+	elif am:
+		am.play_jumpscare()
 
 
 func _set_player_locked(player: CharacterBody3D, locked: bool) -> void:

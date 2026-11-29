@@ -66,11 +66,31 @@ func _prepare_dormant_monster() -> void:
 		hb.set_deferred("monitoring", false)
 
 
+const KEY_DEFAULTS: Dictionary = {
+	"key_start": {"label": "Kunci Pembatas L1", "purpose": "Buka Pintu Koridor L1", "dim": "Always"},
+	"key_l2_locker": {"label": "Kunci Gerbang L3", "purpose": "Buka Pintu Pertama Lantai 3", "dim": "Forgotten"},
+	"key_left_trap": {"label": "Kunci Sofa L1", "purpose": "Untuk Pintu Kiri Aula L1", "dim": "Remembered"},
+	"key_right_trap": {"label": "Kunci Resepsionis", "purpose": "Untuk Pintu Kanan Aula L1", "dim": "Forgotten"},
+	"key_middle_real": {"label": "Kunci Lantai 3", "purpose": "Buka Pintu Tengah (Ruang Main Key)", "dim": "Always"},
+	"key_main_exit": {"label": "Main Key", "purpose": "Belah Tembok Keluar Ujung Timur L1", "dim": "Always"},
+}
+
+
 func register_key(key_id: String, key_node: Node) -> void:
 	if key_id.is_empty() or key_node == null:
 		return
 	_keys_by_id[key_id] = key_node
 	_key_home_paths[key_id] = str(key_node.get_path())
+	if KEY_DEFAULTS.has(key_id):
+		var cfg: Dictionary = KEY_DEFAULTS[key_id]
+		if "key_label" in key_node and (String(key_node.get("key_label")).is_empty() or String(key_node.get("key_label")) == "Kunci"):
+			key_node.set("key_label", cfg["label"])
+		if "key_purpose" in key_node and String(key_node.get("key_purpose")).is_empty():
+			key_node.set("key_purpose", cfg["purpose"])
+		if "home_dimension" in key_node and String(key_node.get("home_dimension")) == "Always":
+			key_node.set("home_dimension", cfg["dim"])
+		if key_node.has_method("_apply_dimension_visibility"):
+			key_node.call("_apply_dimension_visibility")
 
 
 func register_door(door_node: Node) -> void:
@@ -131,13 +151,16 @@ func has_key(key_id: String) -> bool:
 	return active_carried_key == key_id
 
 
-func consume_active_key() -> String:
+func consume_active_key(hide_key_visual: bool = true) -> String:
 	var used_id: String = active_carried_key
 	if used_id.is_empty():
 		return ""
 	_consumed_keys[used_id] = true
-	if is_instance_valid(active_key_node) and active_key_node.has_method("consume_key"):
-		active_key_node.call("consume_key")
+	if is_instance_valid(active_key_node):
+		if hide_key_visual and active_key_node.has_method("consume_key"):
+			active_key_node.call("consume_key")
+		elif not hide_key_visual and active_key_node.has_method("detach_for_cutscene"):
+			active_key_node.call("detach_for_cutscene")
 	active_carried_key = ""
 	active_key_node = null
 	carried_key_changed.emit("", used_id)
@@ -230,22 +253,28 @@ func trigger_trap_door_jumpscare_and_reset(door_node: Node3D, door_id: String = 
 		_is_trap_resetting = false
 		return
 
-	# Posisikan monster sesaat di ambang pintu jebakan menghadap player
+	# Posisikan monster sesaat di ambang pintu jebakan menghadap player (aman di ruang terbuka)
 	if door_node and player:
-		var door_pos := door_node.global_position
+		var door_pos: Vector3 = door_node.call("_current_center") if door_node.has_method("_current_center") else door_node.global_position
 		var to_player := player.global_position - door_pos
 		to_player.y = 0.0
 		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector3.BACK
-		eraser.global_position = Vector3(door_pos.x, maxf(player.global_position.y, 0.065), door_pos.z) + dir * 0.45
+		var floor_y := maxf(player.global_position.y, 0.065)
+		eraser.global_position = Vector3(door_pos.x, floor_y, door_pos.z) + dir * 1.15
 		eraser.rotation.y = atan2(dir.x, dir.z)
+		if to_player.length() < 2.4:
+			player.global_position = Vector3(door_pos.x, floor_y, door_pos.z) + dir * 2.5
 
 	if "dormant_until_activated" in eraser:
 		eraser.set("dormant_until_activated", false)
+	var atree := eraser.get_node_or_null("AnimationTree") as AnimationTree
+	if atree:
+		atree.active = true
 	eraser.visible = true
 	eraser.set_physics_process(true)
 	var col := eraser.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if col:
-		col.set_deferred("disabled", false)
+		col.set_deferred("disabled", true)
 
 	await eraser.call("trigger_trap_jumpscare", player, func() -> void:
 		_perform_full_chapter_reset(player)
@@ -436,7 +465,7 @@ func restore_state(data: Dictionary) -> void:
 	for d in _doors:
 		if is_instance_valid(d) and "required_key_id" in d:
 			var req := String(d.get("required_key_id"))
-			if _consumed_keys.get(req, false) and d.has_method("restore_open"):
+			if not req.is_empty() and _consumed_keys.get(req, false) and d.has_method("restore_open"):
 				d.call("restore_open", true)
 
 	for kd in _knock_doors:
@@ -494,16 +523,9 @@ static func setup_door_rig(door_node: Node3D) -> Dictionary:
 
 	if leaf:
 		var aabb: AABB = leaf.get_aabb()
-		var min_c := Vector3(INF, INF, INF)
-		var max_c := Vector3(-INF, -INF, -INF)
-		for xi in [0.0, 1.0]:
-			for yi in [0.0, 1.0]:
-				for zi in [0.0, 1.0]:
-					var wp := leaf.global_transform * (aabb.position + aabb.size * Vector3(xi, yi, zi))
-					min_c = min_c.min(wp)
-					max_c = max_c.max(wp)
-
-		var center := (min_c + max_c) * 0.5
+		var leaf_scale: Vector3 = leaf.global_transform.basis.get_scale().abs()
+		var door_basis: Basis = door_node.global_transform.basis.orthonormalized()
+		var center: Vector3 = leaf.to_global(aabb.get_center())
 		result["center"] = center
 
 		if col_shape == null:
@@ -512,26 +534,34 @@ static func setup_door_rig(door_node: Node3D) -> Dictionary:
 			body.collision_layer = 1
 			body.collision_mask = 0
 			door_node.add_child(body)
-			body.global_transform = Transform3D(Basis.IDENTITY, center)
+			body.global_transform = Transform3D(door_basis, center)
 			col_shape = CollisionShape3D.new()
 			col_shape.name = "DoorLeafCol"
 			var box := BoxShape3D.new()
-			box.size = (max_c - min_c).max(Vector3(0.30, 1.0, 0.30))
+			box.size = Vector3(
+				maxf(aabb.size.x * leaf_scale.x, 0.30),
+				maxf(aabb.size.y * leaf_scale.y, 1.0),
+				maxf(aabb.size.z * leaf_scale.z, 0.28)
+			)
 			col_shape.shape = box
 			body.add_child(col_shape)
 
 		if hinge == null:
-			var span_x := max_c.x - min_c.x
-			var span_z := max_c.z - min_c.z
-			var hinge_pos := Vector3(
-				(min_c.x + max_c.x) * 0.5 if span_z >= span_x else min_c.x,
-				min_c.y,
-				min_c.z if span_z >= span_x else (min_c.z + max_c.z) * 0.5
-			)
+			var hinge_local_x := aabb.position.x
+			var handle_probe := door_node.find_child("Maneta_1", true, false) as MeshInstance3D
+			if handle_probe == null:
+				var m1 := door_node.find_child("Maneta_1", true, false)
+				if m1:
+					for sub in m1.find_children("*", "MeshInstance3D", true, false):
+						handle_probe = sub as MeshInstance3D
+						break
+			if handle_probe and leaf.to_local(handle_probe.to_global(handle_probe.get_aabb().get_center())).x < aabb.get_center().x:
+				hinge_local_x = aabb.end.x
+			var hinge_pos := leaf.to_global(Vector3(hinge_local_x, aabb.position.y, aabb.get_center().z))
 			hinge = Node3D.new()
 			hinge.name = "DoorHinge"
 			door_node.add_child(hinge)
-			hinge.global_transform = Transform3D(Basis.IDENTITY, hinge_pos)
+			hinge.global_transform = Transform3D(door_basis, hinge_pos)
 			leaf.reparent(hinge, true)
 			for handle_name in ["Maneta_1", "Maneta_2", "Parte_Pomo", "Marco_Pomo"]:
 				var hn := door_node.find_child(handle_name, true, false) as Node3D
@@ -545,6 +575,48 @@ static func setup_door_rig(door_node: Node3D) -> Dictionary:
 	result["hinge"] = hinge
 	result["collider"] = col_shape
 	return result
+
+
+## Shared cinematic camera cutscene when opening any Chapter 3 door.
+static func play_ch3_door_cutscene(
+	host: Node,
+	door: Node3D,
+	door_center: Vector3,
+	player: CharacterBody3D,
+	open_dur: float = 0.85,
+	hold_after_open: float = 0.95,
+	on_after_open: Callable = Callable()
+) -> void:
+	if host == null or door == null or not host.is_inside_tree():
+		return
+	var front_dir := Vector3.BACK
+	if player and is_instance_valid(player):
+		front_dir = player.global_position - door_center
+		front_dir.y = 0.0
+	if front_dir.length_squared() < 0.01:
+		front_dir = door.global_transform.basis.z
+		front_dir.y = 0.0
+	if front_dir.length_squared() < 0.01:
+		front_dir = Vector3.BACK
+	front_dir = front_dir.normalized()
+
+	var side_dir := Vector3(-front_dir.z, 0.0, front_dir.x)
+	var look_target := door_center + Vector3(0.0, 0.15, 0.0)
+	var cam_start := door_center + front_dir * 3.0 + side_dir * 0.75 + Vector3(0.0, 0.55, 0.0)
+	var cam_end := door_center + front_dir * 2.35 - side_dir * 0.30 + Vector3(0.0, 0.42, 0.0)
+
+	await Chapter2PuzzleManager.play_door_open_cutscene(
+		host,
+		door,
+		cam_start,
+		cam_end,
+		look_target,
+		0.12,
+		open_dur,
+		hold_after_open,
+		Callable(),
+		on_after_open
+	)
 
 
 ## Shared procedural 16-bit WAV audio emitter (no external asset files required).

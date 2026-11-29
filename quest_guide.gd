@@ -39,12 +39,13 @@ var _quests: Array[Dictionary] = [
 	{
 		"title": "Rumah Seribu Pintu",
 		"chapter": "BAB III  /  CORRIDOR OF DOORS",
-		"description": "Pecahkan teka-teki ketukan gema di Lantai 2 ([T] untuk memperjelas gema & [E] untuk mengetuk), temukan kunci awal aula, lalu cari Main Key di balik salah satu dari 3 pintu. Hati-hati jebakan, dan gunakan [E] pada loker/lemari untuk bersembunyi!",
+		"description": "Temukan kunci untuk membuka pintu koridor, pecahkan irama Gema Pintu di Lantai 2 ([E]), lalu cari jalan ke Lantai 3 untuk membuka ruang Main Key di Lantai 1 dan kabur lewat tembok ujung timur!",
 		"objectives": [
-			{"text": "Pecahkan puzzle Gema Pintu Lt 2 & buka pintu pembatas Lantai 1", "complete": false, "progress": "0/2"},
-			{"text": "Cari kunci yang benar di Lantai 3 & buka pintu demi Main Key", "complete": false, "progress": ""},
-			{"text": "Ambil Main Key & hindari kejaran (sembunyi di loker dengan [E])", "complete": false, "progress": ""},
-			{"text": "Bawa Main Key ke tembok belakang L1 untuk membelah jalan keluar", "complete": false, "progress": ""},
+			{"text": "Ambil kunci pertama di Lantai 1 untuk membuka pintu koridor", "complete": false, "progress": ""},
+			{"text": "Naik ke Lantai 2 dan ketuk 1 Gema Pintu sesuai iramanya ([E])", "complete": false, "progress": ""},
+			{"text": "Cari kunci di Lantai 2 ([T]) untuk membuka pintu Lantai 3", "complete": false, "progress": ""},
+			{"text": "Ambil kunci di lemari Lantai 3 untuk membuka ruang Main Key di Lantai 1", "complete": false, "progress": ""},
+			{"text": "Bawa Main Key ke tembok ujung timur Lantai 1 untuk keluar", "complete": false, "progress": ""},
 		],
 	},
 ]
@@ -224,12 +225,12 @@ func _build_journal() -> void:
 	_darkness.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.add_child(_darkness)
 
-	_page_title = _label("JURNAL", HEADING_FONT, 44, PAPER)
+	_page_title = _label("JURNAL", HEADING_FONT, 64, PAPER)
 	_page_title.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_page_title.offset_left = 30.0
-	_page_title.offset_top = 24.0
+	_page_title.offset_top = 20.0
 	_page_title.offset_right = -30.0
-	_page_title.offset_bottom = 82.0
+	_page_title.offset_bottom = 104.0
 	_page_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_overlay.add_child(_page_title)
 
@@ -264,7 +265,7 @@ func _build_journal() -> void:
 	var right_page := _make_page(spread, 1.1)
 	_build_details_page(right_page)
 
-	_footer = _label("TAB / J  KEMBALI", BODY_FONT, 13, MUTED)
+	_footer = _label("TAB / J  KEMBALI", BODY_FONT, 20, MUTED)
 	_footer.anchor_left = 0.70
 	_footer.anchor_top = 0.90
 	_footer.anchor_right = 0.94
@@ -280,20 +281,25 @@ func _build_hud_hint() -> void:
 	add_child(_hud_hint)
 
 	var hint_panel := PanelContainer.new()
-	hint_panel.anchor_left = 0.64
-	hint_panel.anchor_top = 0.92
-	hint_panel.anchor_right = 0.96
-	hint_panel.anchor_bottom = 0.985
+	hint_panel.anchor_left = 1.0
+	hint_panel.anchor_top = 1.0
+	hint_panel.anchor_right = 1.0
+	hint_panel.anchor_bottom = 1.0
+	hint_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hint_panel.offset_right = -28.0
+	hint_panel.offset_bottom = -24.0
 	hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.012, 0.016, 0.028, 0.78)
-	panel_style.border_color = Color(0.631373, 0.172549, 0.172549, 0.50)
+	panel_style.bg_color = Color(0.012, 0.016, 0.028, 0.88)
+	panel_style.border_color = Color(0.631373, 0.172549, 0.172549, 0.68)
 	panel_style.set_border_width_all(1)
+	panel_style.border_width_left = 3
 	panel_style.set_corner_radius_all(2)
-	panel_style.content_margin_left = 12.0
-	panel_style.content_margin_top = 5.0
-	panel_style.content_margin_right = 12.0
-	panel_style.content_margin_bottom = 5.0
+	panel_style.content_margin_left = 20.0
+	panel_style.content_margin_top = 11.0
+	panel_style.content_margin_right = 20.0
+	panel_style.content_margin_bottom = 11.0
 	hint_panel.add_theme_stylebox_override("panel", panel_style)
 	_hud_hint.add_child(hint_panel)
 
@@ -302,17 +308,17 @@ func _build_hud_hint() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.add_theme_font_override("font", BODY_FONT)
-	hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", Color("e8e2d4", 0.80))
+	hint.add_theme_font_size_override("font_size", 20)
+	hint.add_theme_color_override("font_color", Color("e8e2d4", 0.92))
 	hint_panel.add_child(hint)
 
 
 func _build_objective_hint() -> void:
 	_objective_hint = Control.new()
-	_objective_hint.anchor_left = 0.69
-	_objective_hint.anchor_top = 0.045
-	_objective_hint.anchor_right = 0.96
-	_objective_hint.anchor_bottom = 0.205
+	_objective_hint.anchor_left = 0.715
+	_objective_hint.anchor_top = 0.028
+	_objective_hint.anchor_right = 0.975
+	_objective_hint.anchor_bottom = 0.165
 	_objective_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_objective_hint)
 
@@ -324,24 +330,32 @@ func _build_objective_hint() -> void:
 
 	var content := VBoxContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.offset_left = 16.0
+	content.offset_left = 22.0
 	content.offset_top = 12.0
-	content.offset_right = -16.0
-	content.offset_bottom = -12.0
-	content.add_theme_constant_override("separation", 1)
+	content.offset_right = -22.0
+	content.offset_bottom = -14.0
+	content.add_theme_constant_override("separation", 4)
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objective_hint.add_child(content)
-	var heading := _label("OBJECTIVE", HEADING_FONT, 24, ACCENT)
+	var heading := _label("OBJECTIVE", HEADING_FONT, 34, Color("c43b3b"))
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	content.add_child(heading)
-	_objective_hint_text = _label("", BODY_FONT, 14, PAPER)
+	var rule_wrap := CenterContainer.new()
+	rule_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var obj_rule := ColorRect.new()
+	obj_rule.custom_minimum_size = Vector2(46.0, 2.0)
+	obj_rule.color = Color(0.631373, 0.172549, 0.172549, 0.85)
+	obj_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule_wrap.add_child(obj_rule)
+	content.add_child(rule_wrap)
+	_objective_hint_text = _label("", BODY_FONT, 19, Color("f2ece1"))
 	_objective_hint_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective_hint_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective_hint_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	content.add_child(_objective_hint_text)
-	_objective_hint_progress = _label("", BODY_FONT, 12, MUTED)
+	_objective_hint_progress = _label("", BODY_FONT, 16, Color("c4b9a3"))
 	_objective_hint_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective_hint_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	content.add_child(_objective_hint_progress)
@@ -409,11 +423,11 @@ func _make_page(spread: HBoxContainer, stretch_ratio: float) -> VBoxContainer:
 
 
 func _build_quest_list(page: VBoxContainer) -> void:
-	page.add_child(_label("QUEST", HEADING_FONT, 36, PAPER))
-	_add_rule(page, Color("786d5b", 0.38))
-	_add_gap(page, 16)
+	page.add_child(_label("QUEST", HEADING_FONT, 52, PAPER))
+	_add_rule(page, Color("a12c2c", 0.55))
+	_add_gap(page, 18)
 	_quest_list = VBoxContainer.new()
-	_quest_list.add_theme_constant_override("separation", 10)
+	_quest_list.add_theme_constant_override("separation", 12)
 	_quest_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(_quest_list)
 	for index in _quests.size():
@@ -421,9 +435,9 @@ func _build_quest_list(page: VBoxContainer) -> void:
 		row.flat = true
 		row.focus_mode = Control.FOCUS_NONE
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.custom_minimum_size.y = 37
+		row.custom_minimum_size.y = 48
 		row.add_theme_font_override("font", HEADING_FONT)
-		row.add_theme_font_size_override("font_size", 23)
+		row.add_theme_font_size_override("font_size", 34)
 		row.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		row.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 		row.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
@@ -432,7 +446,7 @@ func _build_quest_list(page: VBoxContainer) -> void:
 		_quest_list.add_child(row)
 		_quest_buttons.append(row)
 
-	_chapter_label = _label(str(_quests[_selected_quest]["chapter"]), BODY_FONT, 11, MUTED)
+	_chapter_label = _label(str(_quests[_selected_quest]["chapter"]), BODY_FONT, 17, MUTED)
 	_chapter_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	_add_gap(page, 18)
 	page.add_child(_chapter_label)
@@ -450,24 +464,24 @@ func _render_details() -> void:
 	for child in _details.get_children():
 		child.queue_free()
 	var quest: Dictionary = _quests[_selected_quest]
-	_details.add_child(_label(str(quest["title"]).to_upper(), HEADING_FONT, 36, PAPER))
-	_add_rule(_details, Color("786d5b", 0.38))
+	_details.add_child(_label(str(quest["title"]).to_upper(), HEADING_FONT, 52, PAPER))
+	_add_rule(_details, Color("a12c2c", 0.55))
 	_add_gap(_details, 18)
-	_details.add_child(_label("D E S K R I P S I", HEADING_FONT, 16, ACCENT))
-	_add_gap(_details, 7)
-	var description := _label(str(quest["description"]), BODY_FONT, 15, PAPER)
+	_details.add_child(_label("D E S K R I P S I", HEADING_FONT, 24, ACCENT))
+	_add_gap(_details, 8)
+	var description := _label(str(quest["description"]), BODY_FONT, 20, PAPER)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.custom_minimum_size.y = 94
+	description.custom_minimum_size.y = 104
 	_details.add_child(description)
+	_add_gap(_details, 16)
+	_details.add_child(_label("O B J E C T I V E", HEADING_FONT, 24, ACCENT))
 	_add_gap(_details, 12)
-	_details.add_child(_label("O B J E C T I V E", HEADING_FONT, 16, ACCENT))
-	_add_gap(_details, 10)
 	for objective in quest["objectives"]:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		row.custom_minimum_size.y = 35
+		row.add_theme_constant_override("separation", 14)
+		row.custom_minimum_size.y = 42
 		var check := Panel.new()
-		check.custom_minimum_size = Vector2(15, 15)
+		check.custom_minimum_size = Vector2(20, 20)
 		check.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var check_style := _page_style(
 			Color("65705b") if bool(objective["complete"]) else Color("1b1b18"),
@@ -478,15 +492,15 @@ func _render_details() -> void:
 		check.add_theme_stylebox_override("panel", check_style)
 		row.add_child(check)
 		var text_column := VBoxContainer.new()
-		text_column.add_theme_constant_override("separation", 1)
+		text_column.add_theme_constant_override("separation", 2)
 		text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_column.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(text_column)
-		var objective_label := _label(str(objective["text"]), BODY_FONT, 13, Color("898779") if objective["complete"] else PAPER)
+		var objective_label := _label(str(objective["text"]), BODY_FONT, 19, Color("898779") if objective["complete"] else PAPER)
 		objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text_column.add_child(objective_label)
 		if not str(objective["progress"]).is_empty():
-			text_column.add_child(_label(str(objective["progress"]), BODY_FONT, 10, ACCENT))
+			text_column.add_child(_label(str(objective["progress"]), BODY_FONT, 16, ACCENT))
 		_details.add_child(row)
 
 
@@ -514,7 +528,7 @@ func _update_quest_list() -> void:
 		button.add_theme_color_override("font_pressed_color", row_color)
 		button.add_theme_color_override("font_disabled_color", ACCENT)
 		button.add_theme_font_override("font", HEADING_FONT)
-		button.add_theme_font_size_override("font_size", 23)
+		button.add_theme_font_size_override("font_size", 34)
 
 
 func _label(text: String, font: Font, font_size: int, color: Color) -> Label:

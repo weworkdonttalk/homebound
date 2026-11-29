@@ -67,13 +67,16 @@ func _build_clue_wall_clocks() -> void:
 		spot.omni_range = 5.5
 		anchor.add_child(spot)
 
-		var forg_lbl := Ch2Utils.create_prompt_label(anchor, Vector3(0.0, 1.15, 0.45), Color(1.0, 0.82, 0.36), 54)
+		var forg_lbl := Ch2Utils.create_prompt_label(anchor, Vector3(0.0, 1.15, 0.45), Color("ddb27a"), 68)
+		var heading_font := load("res://fonts/AmaticSC-Bold.ttf") as Font
+		if heading_font:
+			forg_lbl.font = heading_font
 		forg_lbl.text = "#%d: %s" % [i + 1, ROMAN_NAMES[i]]
 		forg_lbl.visible = false
 		_clue_labels_forgotten.append(forg_lbl)
 
-		var rem_lbl := Ch2Utils.create_prompt_label(anchor, Vector3(0.0, 0.05, 0.45), Color(0.55, 0.72, 0.88, 0.75), 42)
-		rem_lbl.text = "#%d: ??? (Tekan [T])" % (i + 1)
+		var rem_lbl := Ch2Utils.create_prompt_label(anchor, Vector3(0.0, 0.05, 0.45), Color("e8e2d4"), 46)
+		rem_lbl.text = "#%d: ???" % (i + 1)
 		rem_lbl.visible = true
 		_clue_labels_remembered.append(rem_lbl)
 

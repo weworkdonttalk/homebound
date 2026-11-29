@@ -110,9 +110,14 @@ func _setup_visuals() -> void:
 		_prompt_label.name = "InteractionPrompt"
 		_prompt_label.position = Vector3(0.0, 2.05, 0.0)
 		_prompt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_prompt_label.font_size = 34
-		_prompt_label.outline_size = 8
-		_prompt_label.outline_modulate = Color(0.04, 0.04, 0.05, 0.95)
+		var font_res := load("res://fonts/SpecialElite-Regular.ttf") as Font
+		if font_res:
+			_prompt_label.font = font_res
+		_prompt_label.font_size = 44
+		_prompt_label.outline_size = 10
+		_prompt_label.pixel_size = 0.0075
+		_prompt_label.modulate = Color("e8e2d4")
+		_prompt_label.outline_modulate = Color(0.02, 0.03, 0.05, 0.96)
 		add_child(_prompt_label)
 
 	if Engine.is_editor_hint():

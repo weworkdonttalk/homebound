@@ -10,6 +10,7 @@ class_name RoomCameraZone
 @export var camera_z_offset: float = 7.2
 @export var room_lights: Array[NodePath] = []
 @export var fade_duration: float = 0.65
+@export var instant_snap_on_enter: bool = false
 
 var _light_base_energies: Dictionary = {}
 var _light_tween: Tween = null
@@ -22,6 +23,12 @@ func _ready() -> void:
 	collision_mask = 2 # Layer Player
 	monitoring = true
 	monitorable = false
+
+	var scene_root: Node = get_tree().current_scene if (get_tree() and get_tree().current_scene) else owner
+	if scene_root and "chapter_3" in scene_root.scene_file_path.to_lower():
+		# Instant snap hanya untuk ruangan tertutup dinding (L1 Spawn, Desk, MainKeyRoom)
+		# agar saat naik tangga / jalan di koridor L2-L3 kamera tidak patah-patah.
+		instant_snap_on_enter = name in ["Room_L1_MainKeyRoom", "Room_L1_Spawn", "Room_L1_Desk"]
 
 	for np in room_lights:
 		var light := get_node_or_null(np) as Light3D
@@ -40,7 +47,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not _is_player(body):
+	if not _is_player(body) or _is_active:
 		return
 	_activate_room(false)
 
@@ -49,6 +56,12 @@ func _on_body_exited(body: Node3D) -> void:
 	if not _is_player(body):
 		return
 	_deactivate_room(false)
+	for zone in get_tree().get_nodes_in_group("room_camera_zones"):
+		if zone != self and zone is RoomCameraZone:
+			var other := zone as RoomCameraZone
+			if other._is_point_inside_zone(body.global_position) and not other._is_active:
+				other._activate_room(false)
+				break
 
 
 func _activate_room(immediate: bool) -> void:
@@ -58,8 +71,13 @@ func _activate_room(immediate: bool) -> void:
 			(zone as RoomCameraZone)._deactivate_room(immediate)
 
 	var cam := _find_camera_rig()
-	if cam and cam.has_method("set_room_zone"):
-		cam.call("set_room_zone", min_x, max_x, camera_y, camera_z_offset)
+	if cam:
+		if instant_snap_on_enter and not immediate and cam.has_method("set_room_zone_immediate"):
+			var p := _find_player()
+			var ppos := p.global_position if p else Vector3.ZERO
+			cam.call("set_room_zone_immediate", min_x, max_x, camera_y, camera_z_offset, ppos)
+		elif cam.has_method("set_room_zone"):
+			cam.call("set_room_zone", min_x, max_x, camera_y, camera_z_offset)
 
 	if immediate:
 		_set_lights_immediate(true)

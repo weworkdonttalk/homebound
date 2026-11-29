@@ -81,12 +81,15 @@ func _build_pedestal() -> void:
 
 	_light = OmniLight3D.new()
 	_light.position = Vector3(0.0, 1.9, 0.7)
-	_light.light_color = Color(0.45, 0.85, 1.0)
+	_light.light_color = Color(0.95, 0.75, 0.45)
 	_light.light_energy = 1.6
 	_light.omni_range = 4.5
 	add_child(_light)
 
-	_value_label = Ch2Utils.create_prompt_label(self, Vector3(0.0, 2.55, 0.0), Color(0.75, 0.94, 1.0), 40)
+	_value_label = Ch2Utils.create_prompt_label(self, Vector3(0.0, 2.55, 0.0), Color("e8e2d4"), 54)
+	var heading_font := load("res://fonts/AmaticSC-Bold.ttf") as Font
+	if heading_font:
+		_value_label.font = heading_font
 	_value_label.visible = true
 	_prompt_label = Ch2Utils.create_prompt_label(self, Vector3(0.0, 3.0, 0.0), Color(1.0, 0.94, 0.78), 30)
 
@@ -130,6 +133,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func cycle_value() -> void:
 	_option_idx = (_option_idx + 1) % options.size()
 	Ch2Utils.set_yellow_clock_hour(self, _clock_rig, get_current_value(), 0.32, true)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_clock_turn(-12.0)
 	_refresh_visuals()
 	dial_changed.emit(self, get_current_value(), is_matched())
 

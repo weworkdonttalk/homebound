@@ -462,10 +462,6 @@ radius = 1.26877
 height = 5.13299
 radius = 1.26877
 
-[sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_14"]
-height = 5.13299
-radius = 1.26877
-
 [sub_resource type="CylinderShape3D" id="PropCol_lantai_2_vase_flower_15"]
 height = 5.13299
 radius = 1.26877
@@ -659,16 +655,19 @@ shader_parameter/vignette_opacity = 0.96
 shader_parameter/aspect_correction = 0.7
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_spawn"]
-size = Vector3(14.5, 4, 10)
+size = Vector3(11.0, 4, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_desk"]
-size = Vector3(20.5, 4, 10)
+size = Vector3(24.52, 4, 9.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_mainkey"]
+size = Vector3(2.4, 3.5, 2.55)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l2_left"]
 size = Vector3(13, 4, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l2_right"]
-size = Vector3(28.7, 4, 10)
+size = Vector3(28.74, 4, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l3_main"]
 size = Vector3(38, 3.7, 10)
@@ -1136,7 +1135,7 @@ key_label = "Kunci Resepsionis"
 transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 28.969128, 4.1788983, 0.65314746)
 script = ExtResource("15_ryqsc")
 key_id = "key_l2_locker"
-key_label = "Kunci Loker"
+key_label = "Kunci Gerbang L3"
 
 [node name="key5" parent="Map_Static/lantai 1" unique_id=901141340 instance=ExtResource("12_6j7co")]
 transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, -0.0042235255, 8.388394, 4.951495)
@@ -1148,13 +1147,13 @@ key_label = "Kunci Lantai 3"
 transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 39.12607, 5.253782, 0.4668088)
 script = ExtResource("15_ryqsc")
 key_id = "key_start"
-key_label = "Kunci Aula"
+key_label = "Kunci Pembatas L1"
 
 [node name="key2" parent="Map_Static/lantai 1" unique_id=1797701014 instance=ExtResource("12_6j7co")]
-transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 25.99074, 0.93010867, -1.8540891)
+transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 30.92, 0.72, 0.99)
 script = ExtResource("15_ryqsc")
 key_id = "key_left_trap"
-key_label = "Kunci Meja"
+key_label = "Kunci Sofa L1"
 
 [node name="wardrobe2" parent="Map_Static/lantai 1" unique_id=1917729146 instance=ExtResource("14_ba4wr")]
 transform = Transform3D(-0.9455186, -0.05653435, 0.320622, 0, -0.9848077, -0.1736483, 0.3255681, -0.1641877, 0.931154, 20.340233, 1.6753502, 4.038193)
@@ -1199,7 +1198,7 @@ transform = Transform3D(0.808086, 0.589064, 0, -0.589064, 0.808086, 0, 0, 0, 1, 
 shape = SubResource("BoxShape3D_ramp_1_2")
 
 [node name="MainKey" type="Node3D" parent="Map_Static/lantai 1" unique_id=1957194514 instance=ExtResource("12_6j7co")]
-transform = Transform3D(0.001, 0, 0, 0, 0.0010000002, 0, 0, 0, 0.0010000002, 25.94, 1.05, 0.78)
+transform = Transform3D(0.001, 0, 0, 0, 0.0010000002, 0, 0, 0, 0.0010000002, 25.94, 1.1111089, -0.82410526)
 script = ExtResource("15_ryqsc")
 key_id = "key_main_exit"
 key_label = "Main Key"
@@ -1654,15 +1653,6 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 18.60056, 4.552978, 6.8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
 shape = SubResource("PropCol_lantai_2_vase_flower_13")
 
-[node name="vase flower 14" parent="Map_Static/lantai 2" unique_id=1960356827 instance=ExtResource("5_s7kbh")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 14.380927, 4.552978, 6.852133)
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Map_Static/lantai 2/vase flower 14" unique_id=990010063]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 2/vase flower 14/StaticBody3D" unique_id=990010064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05864, 0.81226, -0.11348)
-shape = SubResource("PropCol_lantai_2_vase_flower_14")
-
 [node name="vase flower 15" parent="Map_Static/lantai 2" unique_id=1327681504 instance=ExtResource("5_s7kbh")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 10.68656, 4.552978, 6.852133)
 
@@ -1975,24 +1965,44 @@ shape = SubResource("PropCol_lantai_3_wardrobe")
 
 [node name="door" parent="Map_Static/lantai 3" unique_id=570514252 instance=ExtResource("2_op21a")]
 transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 2.6783106, 9.006288, 3.6184397)
+script = ExtResource("4_ick6t")
+required_key_id = "key_l2_locker"
 
 [node name="door2" parent="Map_Static/lantai 3" unique_id=257309079 instance=ExtResource("2_op21a")]
 transform = Transform3D(2.8345683, 0, -2.3780708, 0, 3.6999998, 0, 2.3780708, 0, 2.8345683, 4.657194, 9.006288, 5.4034796)
+script = ExtResource("4_ick6t")
+required_key_id = ""
+door_role = "TRAP_JUMPSCARE"
+is_trial_door = true
 
 [node name="door3" parent="Map_Static/lantai 3" unique_id=1024547713 instance=ExtResource("2_op21a")]
 transform = Transform3D(3.0876467, 0, 2.0387337, 0, 3.6999998, 0, -2.0387337, 0, 3.0876467, 6.678378, 9.006288, 4.096475)
+script = ExtResource("4_ick6t")
+required_key_id = ""
 
 [node name="door4" parent="Map_Static/lantai 3" unique_id=126941030 instance=ExtResource("2_op21a")]
 transform = Transform3D(3.3845065, 0, -1.49503, 0, 3.6999998, 0, 1.49503, 0, 3.3845065, 9.864429, 9.006288, 4.432727)
+script = ExtResource("4_ick6t")
+required_key_id = ""
+door_role = "TRAP_JUMPSCARE"
+is_trial_door = true
 
 [node name="door5" parent="Map_Static/lantai 3" unique_id=620005807 instance=ExtResource("2_op21a")]
 transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 15.457687, 9.006288, 3.6184397)
+script = ExtResource("4_ick6t")
+required_key_id = ""
 
 [node name="door7" parent="Map_Static/lantai 3" unique_id=1834428392 instance=ExtResource("2_op21a")]
 transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 18.520267, 9.006288, 3.6184397)
+script = ExtResource("4_ick6t")
+required_key_id = ""
+door_role = "TRAP_JUMPSCARE"
+is_trial_door = true
 
 [node name="door8" parent="Map_Static/lantai 3" unique_id=570561344 instance=ExtResource("2_op21a")]
 transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 21.76301, 9.006288, 3.6184397)
+script = ExtResource("4_ick6t")
+required_key_id = ""
 
 [node name="lantai 4" type="Node3D" parent="Map_Static" unique_id=999257015]
 
@@ -2024,28 +2034,33 @@ shape = SubResource("BoxShape3D_BoxMesh_ba4wr")
 
 [node name="Sketchfab_Scene" parent="Map_Static" unique_id=1694935074 instance=ExtResource("21_rs6yn")]
 transform = Transform3D(0.1401437, 0, 5.183106, 0, 5.185, 0, -5.183106, 0, 0.1401437, 66.99803, -0.14713883, 15.627157)
-visible = false
 
 [node name="Occluders" type="Node3D" parent="Map_Static" unique_id=1855279108]
+visible = false
 
 [node name="Occ_Floor_L2_Right" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=1817325332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 3.55, 3.7)
+visible = false
 occluder = SubResource("BoxOccluder3D_g3ksl")
 
 [node name="Occ_Floor_L3_Left" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=470830853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.6, 3.3)
+visible = false
 occluder = SubResource("BoxOccluder3D_ow2sf")
 
 [node name="Occ_Floor_L4" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=1973439194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 10.8, 3.6)
+visible = false
 occluder = SubResource("BoxOccluder3D_r68ny")
 
 [node name="Occ_Wall_L2_Div" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=1761936937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77, 5.6, 3.7)
+visible = false
 occluder = SubResource("BoxOccluder3D_5hpd2")
 
 [node name="Occ_Wall_Back_All" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=186933895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.5, -0.2)
+visible = false
 occluder = SubResource("BoxOccluder3D_7qh8g")
 
 [node name="Remembered_World" type="Node3D" parent="." unique_id=990001010]
@@ -2138,7 +2153,7 @@ omni_range = 2.6
 omni_attenuation = 1.3
 
 [node name="RelicFloatAnchor" type="Marker3D" parent="Player" unique_id=514447061]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.55, -0.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.72, -0.3)
 
 [node name="CameraRig" type="Node3D" parent="." unique_id=990001040 node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 3, 10.9)
@@ -2147,18 +2162,21 @@ target = NodePath("../Player")
 stay_mode = false
 edge_threshold_x = 3.2
 follow_offset = Vector3(0, 3, 6.4)
-damp_horizontal = 3.5
+damp_horizontal = 5.5
+damp_vertical = 3.8
 look_ahead_distance = 1.2
 pitch_degrees = -9.5
 camera_fov = 40.0
 min_bounds = Vector3(-10, 1.8, 4)
 max_bounds = Vector3(55, 25, 35)
 use_room_zones = true
+room_transition_speed = 5.5
 auto_zoom_enabled = true
 zoom_min_distance = 6.0
 zoom_max_distance = 12.5
 base_fov = 40.0
 zoomed_fov = 30.0
+zoom_smooth_speed = 5.0
 room_divider_enabled = false
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=990001041]
@@ -2305,12 +2323,12 @@ spot_angle = 38.0
 [node name="RoomZones" type="Node3D" parent="." unique_id=990003001]
 
 [node name="Room_L1_Spawn" type="Area3D" parent="RoomZones" unique_id=990003002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 1.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.98, 1.5, 3)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("ext_room_zone")
-min_x = 16.2
-max_x = 22.5
+min_x = 15.0
+max_x = 19.6
 camera_y = 2.95
 camera_z_offset = 6.4
 room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/SpotLight_L1_Spawn"), NodePath("../../SpotLights_LampFader/SpotLight_Stair_1_2"), NodePath("../../SpotLights_LampFader/OmniLight_L1_MoonRim")])
@@ -2319,12 +2337,12 @@ room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/SpotLight_L1
 shape = SubResource("BoxShape3D_zone_l1_spawn")
 
 [node name="Room_L1_Desk" type="Area3D" parent="RoomZones" unique_id=990003004]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.25, 1.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.74, 1.5, 4.8)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("ext_room_zone")
-min_x = 29.0
-max_x = 41.5
+min_x = 25.0
+max_x = 42.5
 camera_y = 2.95
 camera_z_offset = 6.4
 room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L1_DeskLamp"), NodePath("../../SpotLights_LampFader/OmniLight_L1_CoolFill")])
@@ -2332,13 +2350,27 @@ room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L1
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L1_Desk" unique_id=990003005]
 shape = SubResource("BoxShape3D_zone_l1_desk")
 
-[node name="Room_L2_Left" type="Area3D" parent="RoomZones" unique_id=990003006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 5.5, 3)
+[node name="Room_L1_MainKeyRoom" type="Area3D" parent="RoomZones" unique_id=990003012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.95, 1.5, -1.225)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("ext_room_zone")
-min_x = 8.5
-max_x = 12.8
+min_x = 25.6
+max_x = 26.3
+camera_y = 2.25
+camera_z_offset = 2.85
+room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L1_DeskLamp")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomZones/Room_L1_MainKeyRoom" unique_id=990003013]
+shape = SubResource("BoxShape3D_zone_l1_mainkey")
+
+[node name="Room_L2_Left" type="Area3D" parent="RoomZones" unique_id=990003006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.26, 5.5, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("ext_room_zone")
+min_x = 7.5
+max_x = 13.5
 camera_y = 6.5
 camera_z_offset = 6.4
 room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L2_Lamp2"), NodePath("../../SpotLights_LampFader/OmniLight_L2_Lamp1"), NodePath("../../SpotLights_LampFader/OmniLight_L2_MoonRim")])
@@ -2347,11 +2379,11 @@ room_lights = Array[NodePath]([NodePath("../../SpotLights_LampFader/OmniLight_L2
 shape = SubResource("BoxShape3D_zone_l2_left")
 
 [node name="Room_L2_Right" type="Area3D" parent="RoomZones" unique_id=990003008]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.15, 5.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.13, 5.5, 3)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("ext_room_zone")
-min_x = 21.0
+min_x = 20.5
 max_x = 40.5
 camera_y = 6.5
 camera_z_offset = 6.4
@@ -2465,12 +2497,11 @@ start_position = Vector3(21.1, 0.12, 3.72)
 end_position = Vector3(23.8, 0.12, 3.72)
 
 [node name="DoorPortal" type="Area3D" parent="." unique_id=338094891 node_paths=PackedStringArray("camera_rig", "player", "fade_layer", "fade_rect")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 0.06, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.55, 0.06, 4.11)
 collision_mask = 4294967295
 script = ExtResource("38_evu7d")
 target_scene_path = "res://main_menu.tscn"
 is_locked = true
-portal_facing_z = true
 skip_wooden_door_setup = true
 camera_rig = NodePath("../CameraRig")
 player = NodePath("../Player")

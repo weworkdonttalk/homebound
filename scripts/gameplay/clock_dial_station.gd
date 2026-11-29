@@ -132,6 +132,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func advance_hour() -> void:
 	current_hour = ((current_hour - 1 + hour_step) % 12) + 1
 	_apply_hand_rotation(false)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_clock_turn(-12.0)
 	hour_changed.emit(self, current_hour, is_synced())
 
 

@@ -138,7 +138,7 @@ const DEFAULT_FLOAT_SPEED: float = 0.6
 ## Maximum X coordinate for streak spawning.
 ## Keeps streaks strictly on the left half of the screen (around character and envelope),
 ## leaving the right-side menu text and buttons completely static and unobstructed.
-@export_range(100.0, 1152.0, 10.0) var streak_area_width: float = 500.0:
+@export_range(100.0, 2600.0, 10.0) var streak_area_width: float = 880.0:
 	set(value):
 		streak_area_width = value
 		_sync_wind_streak_settings()

@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cl433p4jixrx2"
-path.s3tc="res://.godot/imported/simple_candle_in_candle_holder_10.png-97d1e9b473de42d70b5a979153eab17b.s3tc.ctex"
+path="res://.godot/imported/simple_candle_in_candle_holder_10.png-97d1e9b473de42d70b5a979153eab17b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "e95f732044e7676a57f0fdf0bb110368"
@@ -15,13 +14,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/props/interactables/simple_candle_in_candle_holder_10.png"
-dest_files=["res://.godot/imported/simple_candle_in_candle_holder_10.png-97d1e9b473de42d70b5a979153eab17b.s3tc.ctex"]
+dest_files=["res://.godot/imported/simple_candle_in_candle_holder_10.png-97d1e9b473de42d70b5a979153eab17b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

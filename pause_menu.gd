@@ -106,6 +106,6 @@ func _apply_layout() -> void:
 	_menu_gap.custom_minimum_size.y = menu_gap
 	$UI/MenuRoot/Stack/HintGap.custom_minimum_size.y = hint_gap
 	_menu.add_theme_constant_override("separation", int(gap))
-	_hint.add_theme_font_size_override("font_size", int(clampf(width * 0.014, 14.0, 18.0)))
+	_hint.add_theme_font_size_override("font_size", int(clampf(width * 0.014, 18.0, 24.0)))
 	for button in [_continue_button, _settings_button, _exit_button]:
 		button.set_metrics(menu_size, row_height)

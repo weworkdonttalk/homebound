@@ -114,22 +114,14 @@ size = Vector3(0.404953, 1.9677873, 1)
 material = SubResource("StandardMaterial3D_0xm2m")
 size = Vector3(1, 0.97058105, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7mycd"]
-albedo_texture = ExtResource("2_h2yge")
-
 [sub_resource type="BoxMesh" id="BoxMesh_ruangan_atap"]
-
-[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch2_wall"]
-size = Vector3(1.0, 14, 22)
-
-[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch2_floor"]
-size = Vector3(140, 0.4, 24)
-material = SubResource("StandardMaterial3D_7mycd")
-size = Vector3(52, 0.4, 18)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ruangan_leftwall"]
 material = SubResource("StandardMaterial3D_0xm2m")
 size = Vector3(0.5, 16, 18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7mycd"]
+albedo_texture = ExtResource("2_h2yge")
 
 [sub_resource type="BoxMesh" id="BoxMesh_14cdr"]
 material = SubResource("StandardMaterial3D_7mycd")
@@ -308,6 +300,9 @@ size = Vector3(0.7, 11, 15)
 [sub_resource type="BoxShape3D" id="BoxShape3D_r2right_ufront"]
 size = Vector3(0.7, 11, 9)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_rp4ki"]
+size = Vector3(0.7, 1.4128418, 8.744728)
+
 [sub_resource type="Environment" id="Environment_kqdd5"]
 background_mode = 1
 background_color = Color(0.012, 0.014, 0.02, 1)
@@ -385,7 +380,7 @@ size = Vector3(0.45, 6.2, 2.3)
 size = Vector3(10, 4.5, 6.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door_portal"]
-size = Vector3(3.2, 4.5, 2.8)
+size = Vector3(5.992139, 6.772339, 2.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rcc8y"]
 size = Vector3(4.5, 4, 22)
@@ -410,6 +405,12 @@ size = Vector3(14, 7, 29.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_r58ga"]
 size = Vector3(4.8, 2.8, 4.4)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch2_wall"]
+size = Vector3(1, 14, 22)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch2_floor"]
+size = Vector3(52, 0.4, 18)
 
 [node name="Node3D" type="Node3D" unique_id=1372690782]
 script = ExtResource("1_kqdd5")
@@ -1203,7 +1204,7 @@ transform = Transform3D(0.0051962333, 0, 0.008543954, 0, 0.01, 0, -0.008543954, 
 script = ExtResource("49_trimesh")
 
 [node name="Sketchfab_Scene42" parent="object" unique_id=1847376661 instance=ExtResource("30_htxhm")]
-transform = Transform3D(0.009603886, 0, -0.0027866405, 0, 0.01, 0, 0.0027866405, 0, 0.009603886, 158.78227, 6.5610914, 1.7797484)
+transform = Transform3D(0.009603886, 0, -0.0027866405, 0, 0.01, 0, 0.0027866405, 0, 0.009603886, 158.78227, 6.861882, 1.7797484)
 script = ExtResource("49_trimesh")
 
 [node name="Sketchfab_Scene18" parent="object" unique_id=673236701 instance=ExtResource("22_jq2sk")]
@@ -1295,7 +1296,7 @@ transform = Transform3D(4.9999995, 0, -8.6602545, 0, 10, 0, 8.6602545, 0, 4.9999
 transform = Transform3D(4.9999995, 0, -8.6602545, 0, 10, 0, 8.6602545, 0, 4.9999995, 161.29553, 11.534026, -7.4007397)
 
 [node name="Sketchfab_Scene12" parent="." unique_id=1348707557 instance=ExtResource("35_facbu")]
-transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 177.8995, 6.6231585, 4.854967)
+transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 178.26106, 8.458253, 3.4243698)
 script = ExtResource("49_trimesh")
 
 [node name="RoomBoundaries" type="StaticBody3D" parent="." unique_id=681762859]
@@ -1327,6 +1328,10 @@ shape = SubResource("BoxShape3D_r2right_uback")
 [node name="Room2RightUpperFrontCol" type="CollisionShape3D" parent="RoomBoundaries" unique_id=1950103004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.6, 11.5, 11.5)
 shape = SubResource("BoxShape3D_r2right_ufront")
+
+[node name="Room2RightUpperFrontCol2" type="CollisionShape3D" parent="RoomBoundaries" unique_id=1002061101]
+transform = Transform3D(-0.022345515, 0, -0.9997503, 0, 1, 0, 0.9997503, 0, -0.022345515, 68.45565, 7.610505, -8.586574)
+shape = SubResource("BoxShape3D_rp4ki")
 
 [node name="remembered" type="Node3D" parent="." unique_id=478510393]
 
@@ -1758,7 +1763,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.55, -0.55)
 [node name="char no light" parent="." unique_id=806530668 instance=ExtResource("40_kqdd5")]
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -1.5, 0.15, 6.5)
 
-[node name="HeadlampAttachment" type="BoneAttachment3D" parent="char no light/Armature/Skeleton3D" parent_id_path=PackedInt32Array(806530668, 1217493958) index="5" unique_id=448788893]
+[node name="HeadlampAttachment" type="BoneAttachment3D" parent="char no light/Armature/Skeleton3D" parent_id_path=PackedInt32Array(806530668, 1151948069) index="5" unique_id=448788893]
 transform = Transform3D(1, 1.0523163e-11, -1.7573417e-11, -1.0881914e-11, 1, -8.038588e-09, 1.745093e-11, 8.038588e-09, 1, -2.3503358e-06, 1.1098949, -0.0034455154)
 bone_name = "mixamorig_Head"
 bone_idx = 5
@@ -1772,7 +1777,7 @@ light_volumetric_fog_energy = 2.5
 shadow_enabled = true
 spot_range = 14.0
 
-[node name="AnimationPlayer" parent="char no light" index="3" unique_id=390838825]
+[node name="AnimationPlayer" parent="char no light" index="3" unique_id=929996852]
 libraries/ = ExtResource("42_anims")
 "libraries/idle (2)" = ExtResource("43_idle2")
 
@@ -1781,23 +1786,6 @@ script = ExtResource("53_lqav2")
 
 [node name="TwoClocksPuzzle" type="Node3D" parent="." unique_id=733196888]
 script = ExtResource("54_3x87c")
-clock_l1_path = null
-clock_l2_path = null
-target_double_door_path = null
-interact_zone_path = null
-interact_zone_l2_path = null
-l2_visible_dimension = null
-target_hour = null
-start_hour_l1 = null
-start_hour_l2 = null
-hour_step = null
-safe_room_zone_path = null
-inner_clock_path = null
-inner_clock_zone_path = null
-inner_start_step = null
-inner_target_step = null
-safe_room_entry_threshold_x = null
-wall_focus_idle_seconds = null
 
 [node name="ClockStationRemembered" type="Node3D" parent="TwoClocksPuzzle" unique_id=596045851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.51995, 0, 0.3153515)
@@ -1908,13 +1896,13 @@ shape = SubResource("BoxShape3D_sliding_trigger_front")
 [node name="DoorPortal" type="Area3D" parent="." unique_id=1635775709 node_paths=PackedStringArray("door_inner_glow", "interaction_prompt")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 174.4, 8.76, 4.7)
 script = ExtResource("56_6cbox")
-target_scene_path = "res://main_menu.tscn"
+target_scene_path = "res://scenes/levels/chapter_3.tscn"
 trigger_distance_threshold = 2.4
 door_inner_glow = NodePath("DoorInnerGlow")
-interaction_prompt = NodePath("InteractionPrompt")
+interaction_prompt = NodePath("")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DoorPortal" unique_id=1982001001]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25008965, 1.3166323, 1.2052002)
 shape = SubResource("BoxShape3D_door_portal")
 
 [node name="WoodenDoor" parent="DoorPortal" unique_id=1982001002 instance=ExtResource("3_1bvp3")]
@@ -1925,15 +1913,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -0.8)
 light_color = Color(1, 0.88, 0.62, 1)
 light_energy = 0.0
 omni_range = 10.0
-
-[node name="InteractionPrompt" type="Label3D" parent="DoorPortal" unique_id=1982001004]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2381096, 0.3999939)
-billboard = 1
-modulate = Color(1, 0.94, 0.72, 1)
-outline_modulate = Color(0.03, 0.02, 0.05, 0.95)
-text = "[E] Masuk ke Cahaya"
-font_size = 36
-outline_size = 10
 
 [node name="ExitBeaconLight" type="OmniLight3D" parent="DoorPortal" unique_id=1982001005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 1.4)
@@ -1964,6 +1943,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0.4, -11.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0.4, 9.2)
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=762351969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.10939026, 0)
 navigation_mesh = ExtResource("61_b0qjk")
 
 [node name="CutsceneCamTarget" type="Marker3D" parent="." unique_id=1795515605]
@@ -2093,7 +2073,6 @@ target_double_door_path = NodePath("../TembokKebelahDepan")
 safe_room_zone_path = NodePath("SafeRoomZone")
 inner_clock_path = NodePath("../Sketchfab_Scene13")
 inner_clock_zone_path = NodePath("InnerClockInteractZone")
-wall_focus_idle_seconds = null
 
 [node name="ClockL1InteractZone" type="Area3D" parent="WallClocksPuzzle" unique_id=364194212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.61, 1, -11.3)
@@ -2132,11 +2111,13 @@ monitorable = false
 shape = SubResource("BoxShape3D_r58ga")
 
 [node name="OccluderDivider" type="OccluderInstance3D" parent="." unique_id=990031001]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.0, 7.0, 4.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 7, 4)
+visible = false
 occluder = SubResource("BoxOccluder3D_ch2_wall")
 
 [node name="OccluderFloor" type="OccluderInstance3D" parent="." unique_id=990031002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, -0.2, 4.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -0.2, 4)
+visible = false
 occluder = SubResource("BoxOccluder3D_ch2_floor")
 
 [editable path="pintu/Sketchfab_Scene"]

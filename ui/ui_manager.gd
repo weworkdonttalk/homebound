@@ -4,6 +4,7 @@ extends Node
 ## across gameplay levels (Chapter 1, Chapter 2, etc.) without mutating level .tscn files.
 
 const MAIN_MENU_SCENE_PATH := "res://main_menu.tscn"
+const ENDING_CREDITS_SCENE_PATH := "res://scenes/ending/ending_credits.tscn"
 const PAUSE_MENU_SCENE: PackedScene = preload("res://pause_menu.tscn")
 const QUEST_GUIDE_SCENE: PackedScene = preload("res://quest_guide.tscn")
 const SaveSystem := preload("res://scripts/core/save_system.gd")
@@ -148,7 +149,7 @@ func _sync_scene_ui() -> void:
 
 	_clear_gameplay_ui()
 
-	if path == MAIN_MENU_SCENE_PATH or path.is_empty():
+	if path == MAIN_MENU_SCENE_PATH or path == ENDING_CREDITS_SCENE_PATH or path.is_empty():
 		_in_gameplay = false
 		get_tree().paused = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -679,63 +680,110 @@ func _bind_chapter3_events(scene_root: Node) -> void:
 		mgr.connect("chapter_completed", _on_ch3_completed)
 	if mgr.has_signal("full_chapter_reset"):
 		mgr.connect("full_chapter_reset", _on_ch3_full_reset)
+	if mgr.has_signal("carried_key_changed"):
+		mgr.connect("carried_key_changed", _on_ch3_carried_key_changed.bind(mgr))
+
+
+func _describe_ch3_key(key_id: String) -> String:
+	match key_id:
+		"key_start":
+			return "Membawa Kunci Aula — Buka pintu pembatas lorong Lantai 1"
+		"key_l2_locker":
+			return "Membawa Kunci Gerbang L3 — Buka pintu pertama di Lantai 3"
+		"key_left_trap":
+			return "Membawa Kunci Sofa L1 — Untuk Pintu Kiri aula L1 (Hati-hati!)"
+		"key_right_trap":
+			return "Membawa Kunci Resepsionis — Untuk Pintu Kanan aula L1 (Mencurigakan!)"
+		"key_middle_real":
+			return "Membawa Kunci Lantai 3 — Buka Pintu Tengah (Ruang Main Key)!"
+		"key_main_exit":
+			return "Membawa MAIN KEY — Bawa ke tembok ujung timur L1 (dekat vas)!"
+	return ""
+
+
+func _on_ch3_carried_key_changed(new_key_id: String, _old_key_id: String, mgr: Node) -> void:
+	if not is_instance_valid(_quest_guide) or new_key_id.is_empty():
+		return
+	var desc := _describe_ch3_key(new_key_id)
+	if desc.is_empty():
+		return
+	var obj_idx := 2
+	if new_key_id == "key_start":
+		obj_idx = 0
+	elif new_key_id == "key_l2_locker":
+		obj_idx = 2
+	elif new_key_id == "key_middle_real" or new_key_id == "key_left_trap" or new_key_id == "key_right_trap":
+		obj_idx = 3
+	elif new_key_id == "key_main_exit":
+		obj_idx = 4
+	_quest_guide.set_objective_progress(2, obj_idx, desc)
+	_quest_guide.show_objective_toast(obj_idx)
+	if is_instance_valid(mgr):
+		pass
 
 
 func _on_ch3_step_progress(mgr: Node) -> void:
 	if not is_instance_valid(_quest_guide) or not is_instance_valid(mgr):
 		return
-	var knock_ok := bool(mgr.get("knock_puzzle_solved")) if "knock_puzzle_solved" in mgr else false
 	var init_ok := bool(mgr.get("initial_door_open")) if "initial_door_open" in mgr else false
-	var cnt := (1 if knock_ok else 0) + (1 if init_ok else 0)
-	_quest_guide.set_objective_progress(2, 0, "%d/2" % cnt)
-	_quest_guide.set_objective_completed(2, 0, cnt >= 2)
-	_quest_guide.show_objective_toast(0 if cnt < 2 else 1)
+	var knock_ok := bool(mgr.get("knock_puzzle_solved")) if "knock_puzzle_solved" in mgr else false
+	_quest_guide.set_objective_completed(2, 0, init_ok)
+	if init_ok:
+		_quest_guide.set_objective_progress(2, 0, "Selesai")
+	_quest_guide.set_objective_completed(2, 1, knock_ok)
+	if knock_ok:
+		_quest_guide.set_objective_progress(2, 1, "Selesai")
+	var next_idx := 0
+	if init_ok and not knock_ok:
+		next_idx = 1
+	elif init_ok and knock_ok:
+		next_idx = 2
+	_quest_guide.show_objective_toast(next_idx)
 
 
 func _on_ch3_chase_started() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	_quest_guide.set_objective_progress(2, 1, "Monster muncul! Kabur ke L1 & sembunyi di loker")
-	_quest_guide.show_objective_toast(1)
+	_quest_guide.set_objective_completed(2, 2, true)
+	_quest_guide.set_objective_progress(2, 3, "Monster muncul! Kabur ke L1 & sembunyi di loker jika terpojok")
+	_quest_guide.show_objective_toast(3)
 
 
 func _on_ch3_main_key_revealed() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	_quest_guide.set_objective_completed(2, 1, true)
-	_quest_guide.set_objective_progress(2, 1, "Main Key ditemukan!")
-	_quest_guide.show_objective_toast(2)
+	_quest_guide.set_objective_completed(2, 2, true)
+	_quest_guide.set_objective_completed(2, 3, true)
+	_quest_guide.set_objective_progress(2, 3, "Ruang Main Key terbuka!")
+	_quest_guide.show_objective_toast(4)
 
 
 func _on_ch3_main_key_obtained() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	_quest_guide.set_objective_completed(2, 1, true)
 	_quest_guide.set_objective_completed(2, 2, true)
-	_quest_guide.set_objective_progress(2, 2, "Lari ke tembok awal L1!")
-	_quest_guide.show_objective_toast(3)
+	_quest_guide.set_objective_completed(2, 3, true)
+	_quest_guide.set_objective_progress(2, 4, "Bawa Main Key ke tembok ujung timur Lantai 1!")
+	_quest_guide.show_objective_toast(4)
 
 
 func _on_ch3_completed() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	_quest_guide.set_objective_completed(2, 0, true)
-	_quest_guide.set_objective_completed(2, 1, true)
-	_quest_guide.set_objective_completed(2, 2, true)
-	_quest_guide.set_objective_completed(2, 3, true)
-	_quest_guide.show_objective_toast(3)
+	for i in range(5):
+		_quest_guide.set_objective_completed(2, i, true)
+	_quest_guide.visible = false
+	for node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		if node is CanvasLayer and (node.name == "HUDLayer" or node.name == "DimensionHUD" or "Hud" in node.name):
+			node.visible = false
 
 
 func _on_ch3_full_reset() -> void:
 	if not is_instance_valid(_quest_guide):
 		return
-	_quest_guide.set_objective_completed(2, 0, false)
-	_quest_guide.set_objective_progress(2, 0, "0/2")
-	_quest_guide.set_objective_completed(2, 1, false)
-	_quest_guide.set_objective_progress(2, 1, "")
-	_quest_guide.set_objective_completed(2, 2, false)
-	_quest_guide.set_objective_progress(2, 2, "")
-	_quest_guide.set_objective_completed(2, 3, false)
+	for i in range(5):
+		_quest_guide.set_objective_completed(2, i, false)
+		_quest_guide.set_objective_progress(2, i, "")
 	_quest_guide.show_objective_toast(0)
 
 
@@ -749,3 +797,6 @@ func _sync_restored_ch3_quest(mgr: Node) -> void:
 		_on_ch3_main_key_obtained()
 	if bool(mgr.get("chapter_done")):
 		_on_ch3_completed()
+	var carried := String(mgr.get("active_carried_key")) if "active_carried_key" in mgr else ""
+	if not carried.is_empty():
+		_on_ch3_carried_key_changed(carried, "", mgr)

@@ -121,11 +121,14 @@ func _create_prompt_label() -> void:
 	_prompt_label.no_depth_test = true
 	_prompt_label.render_priority = 10
 	_prompt_label.outline_render_priority = 9
-	_prompt_label.font_size = 42
-	_prompt_label.outline_size = 8
-	_prompt_label.pixel_size = 0.008
-	_prompt_label.modulate = Color(1.0, 0.94, 0.78, 1.0)
-	_prompt_label.outline_modulate = Color(0.05, 0.05, 0.08, 0.95)
+	var font_res := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	if font_res:
+		_prompt_label.font = font_res
+	_prompt_label.font_size = 44
+	_prompt_label.outline_size = 10
+	_prompt_label.pixel_size = 0.0075
+	_prompt_label.modulate = Color("e8e2d4")
+	_prompt_label.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 	_prompt_label.visible = false
 	add_child(_prompt_label)
 	_prompt_label.global_position = Vector3(_door_center_world.x, 2.65, _door_center_world.z)

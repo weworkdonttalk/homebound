@@ -322,6 +322,33 @@ func set_room_zone(p_min_x: float, p_max_x: float, p_camera_y: float, p_z_offset
 		_blend_room_z = p_z_offset
 
 
+## Snap kamera langsung ke batas ruangan baru saat melewati pintu agar tidak terhalang tembok.
+func set_room_zone_immediate(p_min_x: float, p_max_x: float, p_camera_y: float, p_z_offset: float, player_pos: Vector3 = Vector3.ZERO) -> void:
+	_has_active_room_zone = true
+	_active_room_min_x = p_min_x
+	_active_room_max_x = p_max_x
+	_active_room_camera_y = p_camera_y
+	_active_room_z_offset = p_z_offset
+	_blend_room_min_x = p_min_x
+	_blend_room_max_x = p_max_x
+	_blend_room_y = p_camera_y
+	_blend_room_z = p_z_offset
+
+	if is_cutscene_override or _is_focusing or _in_parkour_zone:
+		return
+	var base_target := player_pos if player_pos != Vector3.ZERO else (target.global_position if target else global_position)
+	if p_z_offset > 0.0:
+		_current_follow_offset.z = p_z_offset
+	var snap_goal := Vector3(
+		base_target.x + _look_ahead_offset.x,
+		p_camera_y,
+		base_target.z + _current_follow_offset.z
+	)
+	snap_goal = _clamp_bounds(snap_goal)
+	_camera_anchor = snap_goal
+	global_transform = Transform3D(Basis.IDENTITY, snap_goal)
+
+
 func _clamp_bounds(pos: Vector3) -> Vector3:
 	var min_x := min_bounds.x
 	var max_x := max_bounds.x
@@ -383,6 +410,7 @@ func _process(delta: float) -> void:
 	if _is_focusing or target == null:
 		return
 
+	var target_pos: Vector3 = target.get_global_transform_interpolated().origin
 	_sway_time += delta
 
 	# =========================================================================
@@ -407,10 +435,10 @@ func _process(delta: float) -> void:
 
 	if camera:
 		if auto_zoom_enabled and not _in_parkour_zone:
-			var dist := camera.global_position.distance_to(target.global_position)
+			var dist := camera.global_position.distance_to(target_pos)
 			var t := clampf((dist - zoom_min_distance) / maxf(0.01, zoom_max_distance - zoom_min_distance), 0.0, 1.0)
 			var zoom_target_fov := lerpf(base_fov, zoomed_fov, t)
-			camera.fov = lerpf(camera.fov, zoom_target_fov, clampf(delta * zoom_smooth_speed, 0.0, 1.0))
+			camera.fov = lerpf(camera.fov, zoom_target_fov, 1.0 - exp(-zoom_smooth_speed * delta))
 		else:
 			camera.fov = _current_fov
 
@@ -420,7 +448,7 @@ func _process(delta: float) -> void:
 	var look_target := Vector3.ZERO
 	if target.has_node("body"):
 		var body_node: Node3D = target.get_node("body")
-		var facing := body_node.global_transform.basis.z.normalized()
+		var facing := body_node.get_global_transform_interpolated().basis.z.normalized()
 		facing.y = 0.0
 		look_target = facing * look_ahead_distance
 	_look_ahead_offset = _look_ahead_offset.lerp(look_target, 1.0 - exp(-look_ahead_speed * delta))
@@ -428,11 +456,11 @@ func _process(delta: float) -> void:
 	var desired_anchor := _camera_anchor
 
 	if stay_mode:
-		var target_x := target.global_position.x + _look_ahead_offset.x
+		var target_x := target_pos.x + _look_ahead_offset.x
 		var diff_x := target_x - _camera_anchor.x
-		var target_ideal_z := target.global_position.z + _current_follow_offset.z + _look_ahead_offset.z
+		var target_ideal_z := target_pos.z + _current_follow_offset.z + _look_ahead_offset.z
 		var diff_z := target_ideal_z - _camera_anchor.z
-		var target_ideal_y := target.global_position.y + _current_follow_offset.y
+		var target_ideal_y := target_pos.y + _current_follow_offset.y
 		var diff_y := target_ideal_y - _camera_anchor.y
 
 		if diff_x > edge_threshold_x:
@@ -458,7 +486,7 @@ func _process(delta: float) -> void:
 		_camera_anchor.y = lerpf(_camera_anchor.y, desired_anchor.y, 1.0 - exp(-damp_vertical * delta))
 		_camera_anchor.z = lerpf(_camera_anchor.z, desired_anchor.z, 1.0 - exp(-damp_depth * delta))
 	else:
-		var direct_target := target.global_position + _current_follow_offset + _look_ahead_offset
+		var direct_target := target_pos + _current_follow_offset + _look_ahead_offset
 		if use_room_zones and _has_active_room_zone:
 			direct_target.y = _blend_room_y
 		var direct_desired := _clamp_bounds(direct_target)
@@ -479,7 +507,7 @@ func _process(delta: float) -> void:
 
 	var lean_offset := Vector3.ZERO
 	if parallax_lean_amount > 0.0:
-		var target_diff_x := target.global_position.x - _camera_anchor.x
+		var target_diff_x := target_pos.x - _camera_anchor.x
 		lean_offset.x = clampf(target_diff_x * parallax_lean_amount, -1.0, 1.0)
 
 	var pos_25d := _clamp_bounds(_camera_anchor + sway_offset + lean_offset)
@@ -489,7 +517,7 @@ func _process(delta: float) -> void:
 	# 4. THIRD-PERSON SPRINGARM3D CHASE & SMOOTH BLEND
 	# =========================================================================
 	if parkour_3d_chase and _chase_pivot != null and _spring_arm != null and _spring_mount != null and _chase_cam_target != null:
-		var pivot_goal := target.global_position + Vector3(0.0, parkour_chase_pivot_height, 0.0)
+		var pivot_goal := target_pos + Vector3(0.0, parkour_chase_pivot_height, 0.0)
 		_chase_pivot.global_position = _chase_pivot.global_position.lerp(pivot_goal, 1.0 - exp(-14.0 * delta))
 		var rot_t := 1.0 - exp(-20.0 * delta)
 		_chase_yaw = lerp_angle(_chase_yaw, _chase_target_yaw, rot_t)

@@ -4,10 +4,12 @@ extends Node3D
 ## Chapter 3 floating key: orbits player's shoulder at small Genshin-like scale,
 ## max 1 carried key with 0.35s swap tween.
 
-enum KeyState { HIDDEN_LOCKED, AT_HOME, SWAPPING_HOME, CARRIED, CONSUMED }
+enum KeyState { HIDDEN_LOCKED, AT_HOME, SWAPPING_HOME, CARRIED, CUTSCENE, CONSUMED }
 
 @export var key_id: String = ""
 @export var key_label: String = "Kunci"
+@export var key_purpose: String = ""
+@export_enum("Always", "Remembered", "Forgotten") var home_dimension: String = "Always"
 @export var interact_range: float = 2.6
 @export var float_scale_multiplier: float = 0.55
 @export var glow_color: Color = Color(0.95, 0.80, 0.44)
@@ -20,10 +22,13 @@ var _home_transform: Transform3D = Transform3D.IDENTITY
 var _home_scale: Vector3 = Vector3.ONE
 var _player: CharacterBody3D = null
 var _manager: Chapter3PuzzleManager = null
+var _world_manager: Node = null
+var _is_in_memory: bool = true
 var _glow_light: OmniLight3D = null
 var _pickup_zone: Area3D = null
 var _player_in_zone: bool = false
 var _hint_active: bool = false
+var _shift_hint_active: bool = false
 var _time_acc: float = 0.0
 var _swap_tween: Tween = null
 
@@ -34,6 +39,9 @@ func _ready() -> void:
 	_strip_physics_colliders(self)
 	_setup_nodes()
 
+	_resolve_world_manager()
+	_player = Chapter2PuzzleManager.find_player(self)
+
 	if _manager == null and get_tree():
 		if get_tree().current_scene:
 			_manager = get_tree().current_scene.find_child("Chapter3PuzzleManager", true, false) as Chapter3PuzzleManager
@@ -42,10 +50,59 @@ func _ready() -> void:
 	if _manager:
 		_manager.register_key(key_id, self)
 
-	_player = Chapter2PuzzleManager.find_player(self)
-
 	if start_hidden_until_revealed:
 		_set_hidden_locked()
+	else:
+		_apply_dimension_visibility()
+
+
+func _resolve_world_manager() -> void:
+	var cur := get_parent()
+	while cur:
+		if cur.has_signal("dimension_shifted"):
+			_world_manager = cur
+			break
+		cur = cur.get_parent()
+	if _world_manager == null and get_tree() and get_tree().current_scene:
+		var root := get_tree().current_scene
+		if root.has_signal("dimension_shifted"):
+			_world_manager = root
+	if _world_manager:
+		if not _world_manager.is_connected("dimension_shifted", _on_dimension_shifted):
+			_world_manager.connect("dimension_shifted", _on_dimension_shifted)
+		if "in_memory" in _world_manager:
+			_is_in_memory = bool(_world_manager.get("in_memory"))
+
+
+func _on_dimension_shifted(in_mem: bool) -> void:
+	_is_in_memory = in_mem
+	_apply_dimension_visibility()
+
+
+func _is_active_in_dimension() -> bool:
+	match home_dimension:
+		"Remembered":
+			return _is_in_memory
+		"Forgotten":
+			return not _is_in_memory
+		_:
+			return true
+
+
+func _apply_dimension_visibility() -> void:
+	if state == KeyState.HIDDEN_LOCKED or state == KeyState.CONSUMED:
+		visible = false
+		if _glow_light:
+			_glow_light.light_energy = 0.0
+		return
+	if state == KeyState.CARRIED or state == KeyState.CUTSCENE:
+		return
+	var dim_ok := _is_active_in_dimension()
+	visible = dim_ok
+	if _glow_light:
+		_glow_light.light_energy = base_light_energy if dim_ok else 0.0
+	if not dim_ok:
+		_set_hint(false)
 
 
 func _strip_physics_colliders(node: Node) -> void:
@@ -144,8 +201,12 @@ func _process(delta: float) -> void:
 		KeyState.HIDDEN_LOCKED:
 			visible = false
 		KeyState.AT_HOME:
-			rotate_y(1.1 * delta)
-			global_position = _home_transform.origin + Vector3(0.0, sin(_time_acc * 2.3) * 0.07, 0.0)
+			if _is_active_in_dimension():
+				visible = true
+				rotate_y(1.1 * delta)
+				global_position = _home_transform.origin + Vector3(0.0, sin(_time_acc * 2.3) * 0.07, 0.0)
+			else:
+				visible = false
 			_update_prompt_state()
 		KeyState.CARRIED:
 			_process_carried(delta)
@@ -156,14 +217,29 @@ func _process(delta: float) -> void:
 func _update_prompt_state() -> void:
 	if _player == null or Chapter2PuzzleManager.is_player_busy(_player):
 		_set_hint(false)
+		_set_shift_hint(false)
 		return
 	var in_wardrobe := "is_in_wardrobe" in _player and bool(_player.get("is_in_wardrobe"))
 	if in_wardrobe:
 		_set_hint(false)
+		_set_shift_hint(false)
 		return
 	var flat_dist := Vector2(_player.global_position.x - _home_transform.origin.x, _player.global_position.z - _home_transform.origin.z).length()
 	var vert_ok := absf(_player.global_position.y - _home_transform.origin.y) < 3.0
+	if not _is_active_in_dimension():
+		_set_hint(false)
+		_set_shift_hint(false)
+		return
+	_set_shift_hint(false)
 	_set_hint(_player_in_zone or (vert_ok and flat_dist <= interact_range))
+
+
+func _set_shift_hint(active: bool) -> void:
+	if _shift_hint_active == active:
+		return
+	_shift_hint_active = active
+	if _player and _player.has_method("set_custom_interact_hint"):
+		_player.call("set_custom_interact_hint", self, "")
 
 
 func _set_hint(active: bool) -> void:
@@ -171,24 +247,26 @@ func _set_hint(active: bool) -> void:
 		return
 	_hint_active = active
 	if active:
+		_shift_hint_active = false
 		if not is_in_group("ch3_priority_interact"):
 			add_to_group("ch3_priority_interact")
 	else:
 		if is_in_group("ch3_priority_interact"):
 			remove_from_group("ch3_priority_interact")
 	if _player and _player.has_method("set_custom_interact_hint"):
-		var label := ("[E] Ambil %s" % key_label) if active else ""
+		var purpose_suffix := (" — " + key_purpose) if not key_purpose.is_empty() else ""
+		var label := ("[E] Ambil %s%s" % [key_label, purpose_suffix]) if active else ""
 		_player.call("set_custom_interact_hint", self, label)
 
 
 func try_priority_interact() -> bool:
-	if state != KeyState.AT_HOME or not _hint_active:
+	if state != KeyState.AT_HOME or not _hint_active or not _is_active_in_dimension():
 		return false
 	return try_collect()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if state != KeyState.AT_HOME or not _hint_active:
+	if state != KeyState.AT_HOME or not _hint_active or not _is_active_in_dimension():
 		return
 	if Chapter2PuzzleManager.is_interact_pressed(event):
 		if try_collect():
@@ -196,7 +274,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func try_collect() -> bool:
-	if state != KeyState.AT_HOME:
+	if state != KeyState.AT_HOME or not _is_active_in_dimension():
 		return false
 	if _manager == null and get_tree():
 		if get_tree().current_scene:
@@ -210,8 +288,13 @@ func try_collect() -> bool:
 		_swap_tween.kill()
 	state = KeyState.CARRIED
 	_set_hint(false)
+	_set_shift_hint(false)
 	scale = _home_scale * float_scale_multiplier
-	Chapter3PuzzleManager.play_tone(self, 740.0, 1110.0, 0.22, 11.0, -7.0)
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		am.play_key_pickup()
+	else:
+		Chapter3PuzzleManager.play_tone(self, 740.0, 1110.0, 0.22, 11.0, -7.0)
 	return true
 
 
@@ -229,10 +312,10 @@ func _process_carried(delta: float) -> void:
 		_glow_light.light_energy = lerpf(_glow_light.light_energy, base_light_energy * 0.65, clampf(8.0 * delta, 0.0, 1.0))
 
 	var anchor := _player.get_node_or_null("RelicFloatAnchor") as Marker3D
-	var target_pos := anchor.global_position if anchor else (_player.global_position + Vector3(0.48, 1.48, -0.52))
+	var target_pos := anchor.global_position if anchor else (_player.global_position + Vector3(0.32, 0.72, -0.30))
 	if "sedang_jongkok" in _player and bool(_player.get("sedang_jongkok")):
-		target_pos.y -= 0.42
-	target_pos.y += sin(_time_acc * 3.1) * 0.055
+		target_pos.y -= 0.20
+	target_pos.y += sin(_time_acc * 3.1) * 0.045
 
 	if global_position.distance_squared_to(target_pos) > 100.0:
 		global_position = target_pos
@@ -256,6 +339,7 @@ func return_to_home(immediate: bool = false) -> void:
 		global_transform = _home_transform
 		scale = _home_scale
 		state = KeyState.AT_HOME
+		_apply_dimension_visibility()
 		return
 
 	state = KeyState.SWAPPING_HOME
@@ -264,6 +348,7 @@ func return_to_home(immediate: bool = false) -> void:
 	_swap_tween.tween_property(self, "scale", _home_scale, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_swap_tween.chain().tween_callback(func() -> void:
 		state = KeyState.AT_HOME
+		_apply_dimension_visibility()
 	)
 
 
@@ -272,17 +357,28 @@ func reset_to_home_full() -> void:
 		_swap_tween.kill()
 	_player_in_zone = false
 	_set_hint(false)
+	_set_shift_hint(false)
 	global_transform = _home_transform
 	scale = _home_scale
 	if start_hidden_until_revealed:
 		_set_hidden_locked()
 	else:
 		state = KeyState.AT_HOME
-		visible = true
+		_apply_dimension_visibility()
 		if _pickup_zone:
 			_pickup_zone.set_deferred("monitoring", true)
-		if _glow_light:
-			_glow_light.light_energy = base_light_energy
+
+
+func detach_for_cutscene() -> void:
+	if _swap_tween and _swap_tween.is_valid():
+		_swap_tween.kill()
+	state = KeyState.CUTSCENE
+	visible = true
+	_set_hint(false)
+	if _pickup_zone:
+		_pickup_zone.set_deferred("monitoring", false)
+	if _glow_light:
+		_glow_light.light_energy = 0.0
 
 
 func consume_key() -> void:

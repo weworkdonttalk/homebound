@@ -50,6 +50,11 @@ func _ready() -> void:
 	apply_dimension_state(in_memory, true)
 	remove_ceiling()
 	_sanitize_item_materials(self)
+	if get_viewport():
+		RenderingServer.viewport_set_use_occlusion_culling(get_viewport().get_viewport_rid(), false)
+	for occ in find_children("*", "OccluderInstance3D", true, false):
+		(occ as Node3D).visible = false
+	call_deferred("_restyle_world_labels")
 
 	# Smooth fade-in hitam saat mulai game (atau putih hanya jika baru masuk dari portal ke Chapter 2)
 	var fade_layer = get_node_or_null("FadeCanvasLayer")
@@ -108,21 +113,30 @@ func setup_shift_hud() -> void:
 	_shift_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(_shift_flash_rect)
 
-	# TornPaper Dimension Badge (kiri atas, compact)
+	# TornPaper Dimension Badge (kiri atas, tajam & proporsional di 1920x1080)
 	var torn_script := load("res://ui/torn_paper.gd") as Script
 	var badge: Control = torn_script.new() if torn_script else Control.new()
 	badge.name = "DimensionBadge"
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.position = Vector2(22.0, 20.0)
-	badge.size = Vector2(172.0, 48.0)
+	badge.position = Vector2(28.0, 24.0)
+	badge.size = Vector2(236.0, 86.0)
 	canvas.add_child(badge)
 	_hud_badge = badge
+
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vbox.offset_left = 18.0
+	vbox.offset_top = 12.0
+	vbox.offset_right = -18.0
+	vbox.offset_bottom = -14.0
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 2)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(vbox)
 
 	_hud_label = Label.new()
 	_hud_label.name = "DimensionLabel"
 	_hud_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_label.position = Vector2(0.0, 2.0)
-	_hud_label.size = Vector2(172.0, 32.0)
 	_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
@@ -130,28 +144,26 @@ func setup_shift_hud() -> void:
 	var amatic := load("res://fonts/AmaticSC-Bold.ttf") as Font
 	if amatic:
 		settings.font = amatic
-	settings.font_size = 25
+	settings.font_size = 40
 	settings.font_color = Color("e8e2d4")
 	settings.outline_size = 2
 	settings.outline_color = Color(0.02, 0.03, 0.05, 0.9)
 	_hud_label.label_settings = settings
-	badge.add_child(_hud_label)
+	vbox.add_child(_hud_label)
 
 	var key_hint := Label.new()
 	key_hint.name = "ShiftHint"
 	key_hint.text = "[T]"
 	key_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	key_hint.position = Vector2(0.0, 33.0)
-	key_hint.size = Vector2(172.0, 14.0)
 	key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var hint_settings := LabelSettings.new()
 	var elite := load("res://fonts/SpecialElite-Regular.ttf") as Font
 	if elite:
 		hint_settings.font = elite
-	hint_settings.font_size = 9
-	hint_settings.font_color = Color(0.85, 0.82, 0.76, 0.72)
+	hint_settings.font_size = 16
+	hint_settings.font_color = Color(0.85, 0.82, 0.76, 0.84)
 	key_hint.label_settings = hint_settings
-	badge.add_child(key_hint)
+	vbox.add_child(key_hint)
 
 	_update_hud_display()
 
@@ -267,6 +279,14 @@ func play_shift_effect() -> void:
 
 	_shift_tween = create_tween()
 
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		if in_memory:
+			am.play_sfx(am.SFX_SHIFT_TO_REMEMBERED, -2.0)
+		else:
+			am.play_sfx(am.SFX_SHIFT_TO_FORGOTTEN, -2.0)
+			am.play_sfx(am.SFX_SHIFT_PULSE, -4.0)
+
 	# Warna kilatan redup psikologis (dim eerie pulse)
 	# Dimensi Ingatan (Remembered): Cyan kusam dingin
 	# Dimensi Terlupakan (Forgotten): Kuning tembaga kusam pengap
@@ -324,6 +344,17 @@ func _update_hud_display() -> void:
 
 func apply_dimension_state(mem_active: bool, immediate: bool = false) -> void:
 	_apply_dimension_atmosphere(mem_active, immediate)
+
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	if am:
+		var fade := 0.2 if immediate else 1.8
+		if mem_active:
+			am.play_bgm(am.BGM_REMEMBERED, fade, -14.0)
+			am.play_ambience(am.AMBIENCE_HOUSE_REMEMBERED, fade, -17.0)
+		else:
+			am.play_bgm(am.BGM_FORGOTTEN, fade, -14.0)
+			am.play_ambience(am.AMBIENCE_HOUSE_FORGOTTEN, fade, -17.0)
+
 	var parkour_rocks := get_node_or_null("ParkourRocks")
 	if parkour_rocks == null:
 		parkour_rocks = get_node_or_null("../ParkourRocks")
@@ -472,3 +503,92 @@ func _sanitize_item_materials(root_node: Node) -> void:
 
 				if changed:
 					mesh_inst.set_surface_override_material(s, new_sm)
+
+
+func _restyle_world_labels() -> void:
+	var heading_font := load("res://fonts/AmaticSC-Bold.ttf") as Font
+	var body_font := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	var search_root: Node = get_tree().current_scene if (get_tree() and get_tree().current_scene) else self
+	for node in search_root.find_children("*", "Label3D", true, false):
+		var lbl := node as Label3D
+		if lbl == null or lbl.has_meta("_mainmenu_styled"):
+			continue
+		lbl.set_meta("_mainmenu_styled", true)
+		var txt := lbl.text.strip_edges()
+		var is_clue := "clue" in lbl.name.to_lower()
+		var is_short_badge := txt.length() <= 6 or "badge" in lbl.name.to_lower() or "index" in lbl.name.to_lower()
+
+		if lbl.font == null:
+			if is_short_badge and not txt.contains("\n") and heading_font:
+				lbl.font = heading_font
+			elif body_font:
+				lbl.font = body_font
+
+		if is_clue:
+			if txt.contains("\n"):
+				lbl.modulate = Color("e8e2d4")
+				lbl.font_size = maxi(lbl.font_size, 64)
+				lbl.outline_size = maxi(lbl.outline_size, 12)
+				lbl.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
+				if lbl.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+					_attach_mainmenu_plaque(lbl)
+			else:
+				lbl.modulate = Color("ddb27a")
+				lbl.font_size = maxi(lbl.font_size, 104)
+				lbl.outline_size = maxi(lbl.outline_size, 14)
+				lbl.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
+		elif lbl.modulate == Color.WHITE or (lbl.modulate.b > 0.85 and lbl.modulate.r < 0.65):
+			lbl.modulate = Color("e8e2d4")
+			lbl.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
+			lbl.outline_size = maxi(lbl.outline_size, 10)
+		else:
+			lbl.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
+			lbl.outline_size = maxi(lbl.outline_size, 10)
+
+
+func _attach_mainmenu_plaque(lbl: Label3D) -> void:
+	if lbl == null or lbl.get_node_or_null("MainMenuPlaque") != null:
+		return
+	var aabb := lbl.get_aabb()
+	var w := maxf(aabb.size.x + 0.65, 1.4)
+	var h := maxf(aabb.size.y + 0.50, 1.0)
+	var center := aabb.get_center()
+
+	var root := Node3D.new()
+	root.name = "MainMenuPlaque"
+	root.position = Vector3(center.x, center.y, center.z - 0.02)
+	lbl.add_child(root)
+
+	var bg := MeshInstance3D.new()
+	var bg_quad := QuadMesh.new()
+	bg_quad.size = Vector2(w, h)
+	var bg_mat := StandardMaterial3D.new()
+	bg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bg_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bg_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bg_mat.albedo_color = Color(0.012, 0.016, 0.028, 0.90)
+	if lbl.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+		bg_mat.billboard_mode = lbl.billboard
+	bg_quad.material = bg_mat
+	bg.mesh = bg_quad
+	root.add_child(bg)
+
+	var bar := MeshInstance3D.new()
+	var bar_quad := QuadMesh.new()
+	bar_quad.size = Vector2(0.055, h)
+	var bar_mat := StandardMaterial3D.new()
+	bar_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bar_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bar_mat.albedo_color = Color(0.631373, 0.172549, 0.172549, 0.95)
+	bar_quad.material = bar_mat
+	bar.mesh = bar_quad
+	bar.position = Vector3(-w * 0.5 + 0.0275, 0.0, 0.008)
+	root.add_child(bar)
+
+	var top_rule := MeshInstance3D.new()
+	var rule_quad := QuadMesh.new()
+	rule_quad.size = Vector2(w * 0.42, 0.028)
+	rule_quad.material = bar_mat
+	top_rule.mesh = rule_quad
+	top_rule.position = Vector3(0.0, h * 0.5 - 0.52, 0.008)
+	root.add_child(top_rule)

@@ -57,10 +57,13 @@ func _setup_floor_label() -> void:
 	_floor_label.position = Vector3(0.0, 0.08, 0.85)
 	_floor_label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	_floor_label.text = slot_roman_label
-	_floor_label.font_size = 72
-	_floor_label.outline_size = 10
-	_floor_label.modulate = Color(0.84, 0.78, 0.64, 0.92)
-	_floor_label.outline_modulate = Color(0.05, 0.04, 0.04, 0.95)
+	var heading_font := load("res://fonts/AmaticSC-Bold.ttf") as Font
+	if heading_font:
+		_floor_label.font = heading_font
+	_floor_label.font_size = 92
+	_floor_label.outline_size = 12
+	_floor_label.modulate = Color("e8e2d4")
+	_floor_label.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 
 
 func _setup_feedback_label() -> void:
@@ -71,9 +74,13 @@ func _setup_feedback_label() -> void:
 		add_child(_feedback_label)
 	_feedback_label.position = Vector3(0.0, 1.55, 0.0)
 	_feedback_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_feedback_label.font_size = 34
-	_feedback_label.outline_size = 8
-	_feedback_label.modulate = Color(1.0, 0.38, 0.34, 1.0)
+	var body_font := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	if body_font:
+		_feedback_label.font = body_font
+	_feedback_label.font_size = 42
+	_feedback_label.outline_size = 10
+	_feedback_label.modulate = Color("d85a5a")
+	_feedback_label.outline_modulate = Color(0.012, 0.016, 0.028, 0.96)
 	_feedback_label.visible = false
 
 
