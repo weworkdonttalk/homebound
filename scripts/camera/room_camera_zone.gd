@@ -9,7 +9,7 @@ class_name RoomCameraZone
 @export var camera_y: float = 2.75
 @export var camera_z_offset: float = 7.2
 @export var room_lights: Array[NodePath] = []
-@export var fade_duration: float = 0.35
+@export var fade_duration: float = 0.65
 
 var _light_base_energies: Dictionary = {}
 var _light_tween: Tween = null
@@ -91,7 +91,7 @@ func _fade_lights(on: bool) -> void:
 	if _light_base_energies.is_empty():
 		return
 
-	_light_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_light_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	for light: Light3D in _light_base_energies.keys():
 		if not is_instance_valid(light):
 			continue

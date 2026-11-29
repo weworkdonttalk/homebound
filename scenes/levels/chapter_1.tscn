@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://camm5cxqdqt2m" path="res://assets/environment/props/furniture/oriental_shelf.glb" id="8_slqss"]
 [ext_resource type="PackedScene" uid="uid://cgw5ko80jk3yb" path="res://assets/environment/props/toys/teddybear.glb" id="9_sk1to"]
 [ext_resource type="PackedScene" uid="uid://dotary4mtqc10" path="res://assets/environment/props/toys/toy_car.glb" id="10_je2v8"]
-[ext_resource type="PackedScene" uid="uid://cdntqascb01a5" path="res://assets/environment/props/interactables/simple_candle_in_candle_holder.glb" id="11_kn7jj"]
 [ext_resource type="PackedScene" uid="uid://4ajvwtbopwb4" path="res://assets/environment/props/furniture/bed.glb" id="12_hmvl8"]
 [ext_resource type="PackedScene" uid="uid://bfnkhap4d01ai" path="res://assets/environment/props/furniture/table_variant.glb" id="13_acwf5"]
 [ext_resource type="PackedScene" uid="uid://dvyqetk67p8gm" path="res://assets/environment/props/furniture/shelf.glb" id="14_x0bwc"]
@@ -39,6 +38,8 @@
 [ext_resource type="Script" uid="uid://cywgalwfcylf2" path="res://scripts/gameplay/lamp_proximity_fader.gd" id="47_ria18"]
 [ext_resource type="Script" uid="uid://cefq03gxfdep0" path="res://scripts/gameplay/parkour_rock.gd" id="48_dkkwl"]
 [ext_resource type="Script" uid="uid://c1wt2eu5lssfx" path="res://scripts/effects/dust_particles.gd" id="49_5ywug"]
+[ext_resource type="Script" uid="uid://ibylwd0tch7j" path="res://scripts/ui/tutorial_hint_hud.gd" id="52_y1o37"]
+[ext_resource type="Script" uid="uid://c45badc4a681t" path="res://scripts/gameplay/tutorial_trigger_zone.gd" id="53_q0ejf"]
 [ext_resource type="Script" uid="uid://bk7b3iyruw8qm" path="res://scripts/camera/cinematic_camera_rig.gd" id="ext_cam"]
 [ext_resource type="Script" uid="uid://bi6c48apci1x3" path="res://scripts/gameplay/carry_system.gd" id="ext_carry"]
 [ext_resource type="Script" uid="uid://cmtuv7nhn74uv" path="res://scripts/characters/mc.gd" id="ext_mc"]
@@ -144,24 +145,6 @@ size = Vector3(2.3869593, 0.30133438, 4.453458)
 [sub_resource type="BoxShape3D" id="BoxShape3D_4l0ox"]
 size = Vector3(0.7577, 0.6688, 0.9364)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ry84g"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0.2, 0.85, 1, 0.35)
-
-[sub_resource type="BoxMesh" id="BoxMesh_u87qk"]
-size = Vector3(0.76, 0.67, 0.94)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y1o37"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0.2, 0.85, 1, 0.35)
-
-[sub_resource type="BoxMesh" id="BoxMesh_q0ejf"]
-size = Vector3(0.76, 0.67, 0.94)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ll0or"]
 transparency = 1
 cull_mode = 2
@@ -171,31 +154,25 @@ albedo_color = Color(0.2, 0.85, 1, 0.35)
 [sub_resource type="BoxMesh" id="BoxMesh_k0nbe"]
 size = Vector3(0.76, 0.67, 0.94)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_uvekm"]
-size = Vector3(1.2, 0.8, 1.2)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kwwm2"]
 transparency = 1
 cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.2, 0.85, 1, 0.28)
+albedo_color = Color(0.2, 0.85, 1, 0.35)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vulqq"]
 size = Vector3(0.76, 0.67, 0.94)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_nvd8q"]
-size = Vector3(1.2, 0.8, 1.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uvekm"]
 transparency = 1
 cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.2, 0.85, 1, 0.28)
+albedo_color = Color(0.2, 0.85, 1, 0.35)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tw85o"]
 size = Vector3(0.76, 0.67, 0.94)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_p5tr3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_uvekm"]
 size = Vector3(1.2, 0.8, 1.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ul2ba"]
@@ -205,6 +182,30 @@ shading_mode = 0
 albedo_color = Color(0.2, 0.85, 1, 0.28)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nvd8q"]
+size = Vector3(0.76, 0.67, 0.94)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nvd8q"]
+size = Vector3(1.2, 0.8, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xkoul"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.2, 0.85, 1, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2kwqv"]
+size = Vector3(0.76, 0.67, 0.94)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p5tr3"]
+size = Vector3(1.2, 0.8, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p5tr3"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.2, 0.85, 1, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m45s5"]
 size = Vector3(0.76, 0.67, 0.94)
 
 [sub_resource type="Environment" id="Environment_dark"]
@@ -323,32 +324,47 @@ size = Vector3(1.18, 0.8, 1.036)
 [sub_resource type="BoxShape3D" id="BoxShape3D_xkoul"]
 size = Vector3(1.182, 0.767, 1.035)
 
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch1_wall"]
+size = Vector3(0.8, 12, 22)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch1_floor"]
+size = Vector3(110, 0.4, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4mqcy"]
+size = Vector3(8, 4, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o4sq4"]
+size = Vector3(7.8168945, 4, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5au05"]
+size = Vector3(12, 5, 14)
+
 [node name="main" type="Node3D" unique_id=1684493147]
 script = ExtResource("ext_world")
 
 [node name="chapter 1 kosong" parent="." unique_id=467153391 instance=ExtResource("1_ebkbn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3129492, 0.88955885, -1.0225949)
 
-[node name="Plane" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode" parent_id_path=PackedInt32Array(467153391, 1515477173) index="18" unique_id=478649228]
+[node name="Plane" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode" parent_id_path=PackedInt32Array(467153391, 133617888) index="18" unique_id=1269210617]
 visible = false
 
-[node name="Plane_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane" index="0" unique_id=1716167184]
+[node name="Plane_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane" index="0" unique_id=1942620456]
 visible = false
 surface_material_override/0 = ExtResource("3_ria18")
 
-[node name="Plane_001_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_001" parent_id_path=PackedInt32Array(467153391, 1242812494) index="0" unique_id=840937550]
+[node name="Plane_001_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_001" parent_id_path=PackedInt32Array(467153391, 1149429287) index="0" unique_id=171139102]
 transform = Transform3D(1.5800002, -1.5777218e-30, 0, 0, 1, 0, 0, -5.293956e-23, 1.6500001, 0, -36.35878, 0)
 material_override = ExtResource("ext_wall")
 
-[node name="Plane_002_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_002" parent_id_path=PackedInt32Array(467153391, 1403708238) index="0" unique_id=931901252]
+[node name="Plane_002_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_002" parent_id_path=PackedInt32Array(467153391, 1360219121) index="0" unique_id=333657970]
 visible = false
 
-[node name="Plane_003_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_003" parent_id_path=PackedInt32Array(467153391, 215839479) index="0" unique_id=230683253]
+[node name="Plane_003_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_003" parent_id_path=PackedInt32Array(467153391, 2061614659) index="0" unique_id=824921915]
 transform = Transform3D(1.5000001, -1.2621775e-29, 0, 0, 7.9600005, 0, 0, -4.2351647e-22, 1.6500001, -0.136004, 1.19768, 0.022694003)
 material_override = ExtResource("ext_wall")
 surface_material_override/0 = ExtResource("3_ria18")
 
-[node name="TembokKiri" type="Node3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 2010749489) index="0" unique_id=1450880766]
+[node name="TembokKiri" type="Node3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 1410334314) index="0" unique_id=1450880766]
 
 [node name="Plane_004_jn1_0" type="MeshInstance3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004/TembokKiri" unique_id=1263164149]
 transform = Transform3D(1.0000004, -1.2621775e-29, 0, 0, 1, 0, 0, -4.2351647e-22, 1.6500006, -3.4121656, 3.2463803, 2.0489097e-08)
@@ -362,7 +378,7 @@ sync_to_physics = false
 transform = Transform3D(1.0000004, -1.2621775e-29, 0, 0, 1, 0, 0, -4.2351647e-22, 1.0000004, -0.064332545, 8.6, 5.0400023)
 shape = SubResource("BoxShape3D_ria18")
 
-[node name="TembokKanan" type="Node3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 2010749489) index="1" unique_id=619662007]
+[node name="TembokKanan" type="Node3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 1410334314) index="1" unique_id=619662007]
 
 [node name="Plane_004_jn1_1" type="MeshInstance3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004/TembokKanan" unique_id=1485230364]
 transform = Transform3D(0.5049545, -1.2621775e-29, 0, 0, 1, 0, 0, -4.2351647e-22, 1.6500006, 4.66858, 3.2463803, 1.5646219e-07)
@@ -376,28 +392,28 @@ sync_to_physics = false
 transform = Transform3D(1.0000001, -1.5777218e-30, 0, 0, 1, 0, 0, -5.293956e-23, 1.0000001, 5.268, 8.6, 5.0400004)
 shape = SubResource("BoxShape3D_dkkwl")
 
-[node name="PartikelDebu" type="GPUParticles3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 2010749489) index="2" unique_id=1063835668]
+[node name="PartikelDebu" type="GPUParticles3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 1410334314) index="2" unique_id=1063835668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.58, 8.6, 5)
 emitting = false
 process_material = SubResource("ParticleProcessMaterial_5ywug")
 draw_pass_1 = SubResource("BoxMesh_ry84g")
 
-[node name="SuaraGeser" type="AudioStreamPlayer3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 2010749489) index="3" unique_id=2146874663]
+[node name="SuaraGeser" type="AudioStreamPlayer3D" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 1410334314) index="3" unique_id=2146874663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.58, 8.6, 5)
 
-[node name="Plane_004_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 2010749489) index="4" unique_id=1263164149]
+[node name="Plane_004_jn1_0" parent="chapter 1 kosong/Sketchfab_model/55ae363a0b4e4e038cd27bd321746a6a_fbx/RootNode/Plane_004" parent_id_path=PackedInt32Array(467153391, 1410334314) index="4" unique_id=1752270270]
 transform = Transform3D(1.0000001, -1.5777218e-30, 0, 0, 1, 0, 0, -5.293956e-23, 1.0000001, -24.377605, 3.2463794, 6.444752e-07)
 
-[node name="Door_Default_0" parent="chapter 1 kosong/Sketchfab_model_003/ce5f462b0dd34333a6588509140a7fb8_fbx/RootNode_003/Door" parent_id_path=PackedInt32Array(467153391, 1513668800) index="0" unique_id=321356904]
+[node name="Door_Default_0" parent="chapter 1 kosong/Sketchfab_model_003/ce5f462b0dd34333a6588509140a7fb8_fbx/RootNode_003/Door" parent_id_path=PackedInt32Array(467153391, 1457291728) index="0" unique_id=144623251]
 transform = Transform3D(-0.5342093, -0.149054, 0.83210796, 0.8263212, 0.11561664, 0.5512045, -0.17836471, 0.98204666, 0.061403017, 296.78284, -27.120987, -416.0124)
 
-[node name="Plane_004_jn1_0_001" parent="chapter 1 kosong/Sketchfab_model_010/55ae363a0b4e4e038cd27bd321746a6a_fbx_001/RootNode_009/Plane_006" parent_id_path=PackedInt32Array(467153391, 209911400) index="0" unique_id=286111216]
+[node name="Plane_004_jn1_0_001" parent="chapter 1 kosong/Sketchfab_model_010/55ae363a0b4e4e038cd27bd321746a6a_fbx_001/RootNode_009/Plane_006" parent_id_path=PackedInt32Array(467153391, 14663895) index="0" unique_id=1716848231]
 transform = Transform3D(0.32000002, -1.5777218e-30, 0, 0, 1, 0, 0, -5.293956e-23, 1.0000001, 22.26698, 3.2463794, -4.7590584e-07)
 
-[node name="Plane_004_jn1_0_002" parent="chapter 1 kosong/Sketchfab_model_039/55ae363a0b4e4e038cd27bd321746a6a_fbx_003/RootNode_028/Plane_008" parent_id_path=PackedInt32Array(467153391, 2082448657) index="0" unique_id=679952237]
+[node name="Plane_004_jn1_0_002" parent="chapter 1 kosong/Sketchfab_model_039/55ae363a0b4e4e038cd27bd321746a6a_fbx_003/RootNode_028/Plane_008" parent_id_path=PackedInt32Array(467153391, 135388208) index="0" unique_id=1464599322]
 material_override = ExtResource("ext_wall")
 
-[node name="Plane_004_jn1_0_003" parent="chapter 1 kosong/Sketchfab_model_041/55ae363a0b4e4e038cd27bd321746a6a_fbx_004/RootNode_030/Plane_009" parent_id_path=PackedInt32Array(467153391, 720248871) index="0" unique_id=868948142]
+[node name="Plane_004_jn1_0_003" parent="chapter 1 kosong/Sketchfab_model_041/55ae363a0b4e4e038cd27bd321746a6a_fbx_004/RootNode_030/Plane_009" parent_id_path=PackedInt32Array(467153391, 746210097) index="0" unique_id=363830292]
 material_override = ExtResource("ext_wall")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="chapter 1 kosong" unique_id=100464242]
@@ -445,7 +461,7 @@ III = [ B ]"
 font_size = 68
 
 [node name="CandleClue_1" type="Label3D" parent="forgotten" unique_id=109331981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.5, 2.45, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.925156, 5.1465826, -10.995316)
 billboard = 1
 modulate = Color(0.4, 0.86, 1, 0.96)
 outline_modulate = Color(0.02, 0.06, 0.14, 0.95)
@@ -454,7 +470,7 @@ font_size = 96
 outline_size = 14
 
 [node name="CandleClue_2" type="Label3D" parent="forgotten" unique_id=1388267301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.45, -10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5.7276497, -15.542967)
 billboard = 1
 modulate = Color(0.4, 0.86, 1, 0.96)
 outline_modulate = Color(0.02, 0.06, 0.14, 0.95)
@@ -463,7 +479,7 @@ font_size = 96
 outline_size = 14
 
 [node name="CandleClue_3" type="Label3D" parent="forgotten" unique_id=1130684088]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 2.45, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.758593, 3.586783, 5.0831866)
 billboard = 1
 modulate = Color(0.4, 0.86, 1, 0.96)
 outline_modulate = Color(0.02, 0.06, 0.14, 0.95)
@@ -543,11 +559,8 @@ shape = SubResource("BoxShape3D_nvgj7")
 transform = Transform3D(0.87564474, 0, 0.48295584, 0, 1, 0, -0.48295584, 0, 0.87564474, 0.14077616, 0.49661863, -0.088559866)
 shape = SubResource("BoxShape3D_i4y08")
 
-[node name="Sketchfab_Scene9" parent="remembered" unique_id=2058406007 instance=ExtResource("11_kn7jj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.44756, 4.959822, -12.05892)
-
 [node name="Sketchfab_Scene10" parent="remembered" unique_id=646472791 instance=ExtResource("12_hmvl8")]
-transform = Transform3D(4.5, 0, 0, 0, 4.5, 0, 0, 0, 4.5, 13.370354, -0.17695904, -11.933405)
+transform = Transform3D(4.5, 0, 0, 0, 4.5, 0, 0, 0, 4.5, 11.99835, -0.17695904, -11.933405)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="remembered/Sketchfab_Scene10" unique_id=1281862171]
 
@@ -631,7 +644,7 @@ transform = Transform3D(1.0000191, 0, -3.2782555e-07, 0, 1, 0, 3.2782555e-07, 0,
 shape = SubResource("BoxShape3D_ry84g")
 
 [node name="PushableToyBlock" type="RigidBody3D" parent="remembered" unique_id=264515352 groups=["carryable", "climbable", "pickup", "puzzle_block"]]
-transform = Transform3D(0.8476098, 0, 0.53062004, 0, 1, 0, -0.53062004, 0, 0.8476098, 20.6612, 2.7424579, 7.860197)
+transform = Transform3D(0.78156364, 0, 0.4118955, 0, 1, 0, -0.48927385, 0, 0.6579599, 20.6612, 2.7424579, 7.860197)
 collision_layer = 4
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -647,11 +660,11 @@ shape = SubResource("BoxShape3D_4l0ox")
 [node name="BlockHiddenHint" type="MeshInstance3D" parent="remembered/PushableToyBlock" unique_id=195470999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00234, 0.3344, 0.03454)
 visible = false
-material_override = SubResource("StandardMaterial3D_ry84g")
-mesh = SubResource("BoxMesh_u87qk")
+material_override = SubResource("StandardMaterial3D_ll0or")
+mesh = SubResource("BoxMesh_k0nbe")
 
 [node name="PushableToyBlock2" type="RigidBody3D" parent="remembered" unique_id=308020793 groups=["carryable", "climbable", "pickup", "puzzle_block"]]
-transform = Transform3D(0.8476098, 0, 0.53062004, 0, 1, 0, -0.53062004, 0, 0.8476098, -42.338333, 4.887557, -10.986582)
+transform = Transform3D(0.9876174, 0, 0.39061242, 0, 1, 0, -0.6182675, 0, 0.62396234, -42.338333, 4.887557, -10.986582)
 collision_layer = 4
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -668,11 +681,11 @@ shape = SubResource("BoxShape3D_4l0ox")
 [node name="BlockHiddenHint" type="MeshInstance3D" parent="remembered/PushableToyBlock2" unique_id=481864854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00234, 0.3344, 0.03454)
 visible = false
-material_override = SubResource("StandardMaterial3D_y1o37")
-mesh = SubResource("BoxMesh_q0ejf")
+material_override = SubResource("StandardMaterial3D_kwwm2")
+mesh = SubResource("BoxMesh_vulqq")
 
 [node name="PushableToyBlock3" type="RigidBody3D" parent="remembered" unique_id=1364406391 groups=["carryable", "climbable", "pickup", "puzzle_block"]]
-transform = Transform3D(0.8476098, 0, 0.53062004, 0, 1, 0, -0.53062004, 0, 0.8476098, -25.65833, 6.4888697, -15.259975)
+transform = Transform3D(0.7201711, 0, 0.3378812, 0, 0.8596499, 0, -0.4508409, 0, 0.5397298, -25.65833, 6.4888697, -15.259975)
 collision_layer = 4
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -689,8 +702,8 @@ shape = SubResource("BoxShape3D_4l0ox")
 [node name="BlockHiddenHint" type="MeshInstance3D" parent="remembered/PushableToyBlock3" unique_id=1169471590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00234, 0.3344, 0.03454)
 visible = false
-material_override = SubResource("StandardMaterial3D_ll0or")
-mesh = SubResource("BoxMesh_k0nbe")
+material_override = SubResource("StandardMaterial3D_uvekm")
+mesh = SubResource("BoxMesh_tw85o")
 
 [node name="TembokKebelah" type="Node3D" parent="remembered" unique_id=886589715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.06, 0, 4.658)
@@ -722,8 +735,8 @@ shape = SubResource("BoxShape3D_uvekm")
 [node name="GhostHint" type="MeshInstance3D" parent="remembered/Puzzle_ABCD/SlotBox_2" unique_id=1073980703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_kwwm2")
-mesh = SubResource("BoxMesh_vulqq")
+material_override = SubResource("StandardMaterial3D_ul2ba")
+mesh = SubResource("BoxMesh_nvd8q")
 
 [node name="SlotBox_1" type="Area3D" parent="remembered/Puzzle_ABCD" unique_id=567706113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.8, 0, -0.5)
@@ -737,8 +750,8 @@ shape = SubResource("BoxShape3D_nvd8q")
 [node name="GhostHint" type="MeshInstance3D" parent="remembered/Puzzle_ABCD/SlotBox_1" unique_id=250315695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_uvekm")
-mesh = SubResource("BoxMesh_tw85o")
+material_override = SubResource("StandardMaterial3D_xkoul")
+mesh = SubResource("BoxMesh_2kwqv")
 
 [node name="SlotBox_3" type="Area3D" parent="remembered/Puzzle_ABCD" unique_id=631961035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 0, -0.5)
@@ -753,23 +766,23 @@ shape = SubResource("BoxShape3D_p5tr3")
 [node name="GhostHint" type="MeshInstance3D" parent="remembered/Puzzle_ABCD/SlotBox_3" unique_id=2046543345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_ul2ba")
-mesh = SubResource("BoxMesh_nvd8q")
+material_override = SubResource("StandardMaterial3D_p5tr3")
+mesh = SubResource("BoxMesh_m45s5")
 
 [node name="CandlePuzzleManager" type="Node3D" parent="remembered" unique_id=1551203202]
 script = ExtResource("27_y1o37")
 
 [node name="MemoryCandle_1" type="Node3D" parent="remembered/CandlePuzzleManager" unique_id=1119969293]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.5, 0, -7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.061592, 4.01623, -12.812693)
 script = ExtResource("28_q0ejf")
 sequence_order = 3
 
 [node name="MemoryCandle_2" type="Node3D" parent="remembered/CandlePuzzleManager" unique_id=1035801349]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.57343, 4.1347475, -16.104542)
 script = ExtResource("28_q0ejf")
 
 [node name="MemoryCandle_3" type="Node3D" parent="remembered/CandlePuzzleManager" unique_id=704895939]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 2)
+transform = Transform3D(0.8351008, 0, 0, 0, 0.6617929, 0, 0, 0, 1, 20.2818, 2.4472883, 5.041487)
 script = ExtResource("28_q0ejf")
 sequence_order = 2
 
@@ -778,7 +791,7 @@ sequence_order = 2
 [node name="char no light" parent="." unique_id=38472210 instance=ExtResource("20_1kpqx")]
 transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -63.53547, 0.11266649, 9.63462)
 
-[node name="Skeleton3D" parent="char no light/Armature" parent_id_path=PackedInt32Array(38472210, 1697349802) index="0" unique_id=1217493958]
+[node name="Skeleton3D" parent="char no light/Armature" parent_id_path=PackedInt32Array(38472210, 1083234423) index="0" unique_id=820679588]
 bones/1/position = Vector3(-5.980393e-26, 0.07075569, -0.0051157135)
 bones/1/rotation = Quaternion(-0.03607991, 7.9668476e-23, -5.7442765e-24, 0.9993489)
 bones/2/position = Vector3(7.7930006e-25, 0.082763776, -8.935324e-09)
@@ -893,7 +906,7 @@ spot_attenuation = 0.07
 spot_angle = 42.0
 spot_angle_attenuation = 9.370114
 
-[node name="AnimationPlayer" parent="char no light" index="3" unique_id=390838825]
+[node name="AnimationPlayer" parent="char no light" index="3" unique_id=1518470441]
 libraries/ = ExtResource("ext_merged_anims")
 "libraries/idle (2)" = ExtResource("21_almrc")
 
@@ -904,6 +917,13 @@ environment = SubResource("Environment_dark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.5, 8.8, 27.5)
 script = ExtResource("ext_cam")
 target = NodePath("../Player")
+edge_threshold_y = 1.5
+auto_zoom_enabled = true
+zoom_min_distance = 24.0
+zoom_max_distance = 40.0
+base_fov = 42.0
+zoomed_fov = 34.0
+zoom_smooth_speed = 3.0
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1690622503]
 transform = Transform3D(1, 0, 0, 0, 0.95882, 0.284015, 0, -0.284015, 0.95882, 0, 0, 0)
@@ -1099,7 +1119,7 @@ fov = 65.0
 script = ExtResource("46_hfxiw")
 
 [node name="LantaiBaru" type="MeshInstance3D" parent="." unique_id=1418703280]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, -0.22, -0.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.512276, -0.18545744, -0.11954838)
 material_override = ExtResource("44_dkkwl")
 mesh = SubResource("BoxMesh_h6dfy")
 
@@ -1255,7 +1275,7 @@ spot_attenuation = 0.6
 spot_angle = 52.0
 
 [node name="SpotLight_ParkourSummit" type="SpotLight3D" parent="SpotLights_TitikFokus" unique_id=1449910453]
-transform = Transform3D(1, 0, 0, 0, 0.087155804, 0.9961947, 0, -0.9961947, 0.087155804, 68.5, 17.2, 5.4)
+transform = Transform3D(1, 0, 0, 0, 0.087155804, 0.9961947, 0, -0.9961947, 0.087155804, 69.56466, 17.2, 7.6122947)
 light_color = Color(0.98, 0.86, 0.68, 1)
 light_energy = 8.2
 light_volumetric_fog_energy = 5.5
@@ -1380,6 +1400,49 @@ enable_float = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ParkourRocks/Rock_09_Summit/StaticBody3D" unique_id=393435130]
 transform = Transform3D(1, 0, 0, 0, 0.611527, -0.7912234, 0, 0.7912234, 0.611527, -0.168, -0.157, 0.187)
 shape = SubResource("BoxShape3D_xkoul")
+
+[node name="OccluderPartition" type="OccluderInstance3D" parent="." unique_id=990030001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 5.5, 4)
+occluder = SubResource("BoxOccluder3D_ch1_wall")
+
+[node name="OccluderFloor" type="OccluderInstance3D" parent="." unique_id=990030002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -0.2, 4)
+occluder = SubResource("BoxOccluder3D_ch1_floor")
+
+[node name="TutorialHintHUD" type="CanvasLayer" parent="." unique_id=598533564]
+script = ExtResource("52_y1o37")
+
+[node name="TutorialTriggers" type="Node3D" parent="." unique_id=1343219070]
+
+[node name="Trigger_Move" type="Area3D" parent="TutorialTriggers" unique_id=386679396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.5, 1.5, 9.6)
+script = ExtResource("53_q0ejf")
+hint_text = "W / A / S / D  —  BERGERAK   |   SHIFT / Q  —  LARI   |   C / CTRL  —  JONGKOK"
+duration = 9.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TutorialTriggers/Trigger_Move" unique_id=1172971835]
+shape = SubResource("BoxShape3D_4mqcy")
+
+[node name="Trigger_Interact" type="Area3D" parent="TutorialTriggers" unique_id=2079383158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.5, 1.5, -7.5)
+script = ExtResource("53_q0ejf")
+hint_text = "E  —  AMBIL / TARUH BARANG & INTERAKSI   |   F  —  DORONG / TARIK"
+dismiss_action = "interact"
+duration = 10.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TutorialTriggers/Trigger_Interact" unique_id=1663705922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.59155273, 0, 0)
+shape = SubResource("BoxShape3D_o4sq4")
+
+[node name="Trigger_Shift" type="Area3D" parent="TutorialTriggers" unique_id=2028303233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 2, -6)
+script = ExtResource("53_q0ejf")
+hint_text = "T  —  BERPINDAH DIMENSI (REMEMBERED / FORGOTTEN)"
+dismiss_action = "shifting"
+duration = 9.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TutorialTriggers/Trigger_Shift" unique_id=1615763268]
+shape = SubResource("BoxShape3D_5au05")
 
 [connection signal="body_entered" from="remembered/TembokKebelah/TriggerArea" to="remembered/TembokKebelah" method="_on_trigger_area_body_entered"]
 [connection signal="plate_activated" from="PressurePlate" to="CutsceneCamTembok" method="_on_pressure_plate_activated"]

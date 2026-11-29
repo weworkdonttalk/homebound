@@ -118,6 +118,12 @@ size = Vector3(1, 0.97058105, 1)
 albedo_texture = ExtResource("2_h2yge")
 
 [sub_resource type="BoxMesh" id="BoxMesh_ruangan_atap"]
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch2_wall"]
+size = Vector3(1.0, 14, 22)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ch2_floor"]
+size = Vector3(140, 0.4, 24)
 material = SubResource("StandardMaterial3D_7mycd")
 size = Vector3(52, 0.4, 18)
 
@@ -2124,6 +2130,14 @@ monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WallClocksPuzzle/InnerClockInteractZone" unique_id=1909905977]
 shape = SubResource("BoxShape3D_r58ga")
+
+[node name="OccluderDivider" type="OccluderInstance3D" parent="." unique_id=990031001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.0, 7.0, 4.0)
+occluder = SubResource("BoxOccluder3D_ch2_wall")
+
+[node name="OccluderFloor" type="OccluderInstance3D" parent="." unique_id=990031002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, -0.2, 4.0)
+occluder = SubResource("BoxOccluder3D_ch2_floor")
 
 [editable path="pintu/Sketchfab_Scene"]
 [editable path="pintu2/Sketchfab_Scene"]

@@ -101,6 +101,7 @@ class_name CinematicCameraRig
 @export_group("Room Zones (Chapter 3+)")
 ## Aktifkan batas ruangan dinamis dari RoomCameraZone (false agar Chapter 1 & 2 tidak terpengaruh)
 @export var use_room_zones: bool = false
+@export var room_transition_speed: float = 2.6
 
 @export_group("Auto-Zoom (Chapter 3+)")
 ## Zoom-in halus saat Player menjauh ke belakang ruangan (false agar Chapter 1 & 2 tidak terpengaruh)
@@ -156,6 +157,10 @@ var _active_room_min_x: float = -INF
 var _active_room_max_x: float = INF
 var _active_room_camera_y: float = 0.0
 var _active_room_z_offset: float = 0.0
+var _blend_room_min_x: float = -INF
+var _blend_room_max_x: float = INF
+var _blend_room_y: float = 0.0
+var _blend_room_z: float = 0.0
 var _chase_yaw: float = -PI * 0.5
 var _chase_pitch: float = deg_to_rad(-10.5)
 var _chase_target_yaw: float = -PI * 0.5
@@ -304,19 +309,25 @@ func _setup_noise() -> void:
 
 
 func set_room_zone(p_min_x: float, p_max_x: float, p_camera_y: float, p_z_offset: float) -> void:
+	var first := not _has_active_room_zone
 	_has_active_room_zone = true
 	_active_room_min_x = p_min_x
 	_active_room_max_x = p_max_x
 	_active_room_camera_y = p_camera_y
 	_active_room_z_offset = p_z_offset
+	if first:
+		_blend_room_min_x = p_min_x
+		_blend_room_max_x = p_max_x
+		_blend_room_y = p_camera_y
+		_blend_room_z = p_z_offset
 
 
 func _clamp_bounds(pos: Vector3) -> Vector3:
 	var min_x := min_bounds.x
 	var max_x := max_bounds.x
 	if use_room_zones and _has_active_room_zone:
-		min_x = maxf(min_x, _active_room_min_x)
-		max_x = minf(max_x, _active_room_max_x)
+		min_x = maxf(min_x, _blend_room_min_x)
+		max_x = minf(max_x, _blend_room_max_x)
 	elif room_divider_enabled and _has_partition_wall and target != null:
 		if target.global_position.x < room_divider_x:
 			max_x = minf(max_x, room1_max_cam_x)
@@ -380,8 +391,14 @@ func _process(delta: float) -> void:
 	var in_3d_chase := _in_parkour_zone and parkour_3d_chase
 	var target_fov := parkour_chase_fov if in_3d_chase else (parkour_fov if _in_parkour_zone else camera_fov)
 	var target_follow := parkour_follow_offset if (_in_parkour_zone and not in_3d_chase and parkour_follow_offset != Vector3.ZERO) else follow_offset
-	if use_room_zones and _has_active_room_zone and _active_room_z_offset > 0.0 and not _in_parkour_zone:
-		target_follow.z = _active_room_z_offset
+	if use_room_zones and _has_active_room_zone and not _in_parkour_zone:
+		var r_t := 1.0 - exp(-room_transition_speed * delta)
+		_blend_room_min_x = lerpf(_blend_room_min_x, _active_room_min_x, r_t)
+		_blend_room_max_x = lerpf(_blend_room_max_x, _active_room_max_x, r_t)
+		_blend_room_y = lerpf(_blend_room_y, _active_room_camera_y, r_t)
+		_blend_room_z = lerpf(_blend_room_z, _active_room_z_offset, r_t)
+		if _blend_room_z > 0.0:
+			target_follow.z = _blend_room_z
 
 	var blend_t := 1.0 - exp(-fov_lerp_speed * delta)
 	_current_fov = lerpf(_current_fov, target_fov, blend_t)
@@ -434,7 +451,7 @@ func _process(delta: float) -> void:
 			desired_anchor.y = target_ideal_y + edge_threshold_y
 
 		if use_room_zones and _has_active_room_zone:
-			desired_anchor.y = _active_room_camera_y
+			desired_anchor.y = _blend_room_y
 
 		desired_anchor = _clamp_bounds(desired_anchor)
 		_camera_anchor.x = lerpf(_camera_anchor.x, desired_anchor.x, 1.0 - exp(-damp_horizontal * delta))
@@ -443,7 +460,7 @@ func _process(delta: float) -> void:
 	else:
 		var direct_target := target.global_position + _current_follow_offset + _look_ahead_offset
 		if use_room_zones and _has_active_room_zone:
-			direct_target.y = _active_room_camera_y
+			direct_target.y = _blend_room_y
 		var direct_desired := _clamp_bounds(direct_target)
 		_camera_anchor.x = lerpf(_camera_anchor.x, direct_desired.x, 1.0 - exp(-damp_horizontal * delta))
 		_camera_anchor.y = lerpf(_camera_anchor.y, direct_desired.y, 1.0 - exp(-damp_vertical * delta))

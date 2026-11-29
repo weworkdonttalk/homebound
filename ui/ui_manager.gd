@@ -244,8 +244,10 @@ func _on_pause_menu_closed() -> void:
 
 
 func _bind_chapter1_events(scene_root: Node) -> void:
-	# 1. ABCD Puzzle Manager (3 kotak mainan)
+	# 1. ABCD Puzzle Manager (3 kotak mainan — di chapter_1.tscn bernama Puzzle_ABCD)
 	var abcd := scene_root.find_child("ABCDPuzzleManager", true, false)
+	if abcd == null:
+		abcd = scene_root.find_child("Puzzle_ABCD", true, false)
 	if abcd:
 		if abcd.has_signal("puzzle_completed"):
 			abcd.connect("puzzle_completed", _on_ch1_abcd_completed)
@@ -262,10 +264,13 @@ func _bind_chapter1_events(scene_root: Node) -> void:
 		if candle_mgr.has_signal("puzzle_completed"):
 			candle_mgr.connect("puzzle_completed", _on_ch1_candles_completed)
 
-	# 2. CarrySystem (Teddy Bear diambil)
+	# 2. CarrySystem (Teddy Bear & Balok Mainan diambil/dilepas)
 	var carry := scene_root.find_child("CarrySystem", true, false)
-	if carry and carry.has_signal("item_picked_up"):
-		carry.connect("item_picked_up", _on_ch1_item_picked_up)
+	if carry:
+		if carry.has_signal("item_picked_up"):
+			carry.connect("item_picked_up", _on_ch1_item_picked_up.bind(abcd))
+		if carry.has_signal("item_dropped"):
+			carry.connect("item_dropped", _on_ch1_item_dropped.bind(abcd))
 
 	# 3. Chapter1PuzzleManager & PressurePlate (Teddy Bear ke Pressure Plate)
 	var puz := scene_root.find_child("Chapter1PuzzleManager", true, false)
@@ -348,13 +353,26 @@ func _on_ch1_candles_completed() -> void:
 	_quest_guide.show_objective_toast()
 
 
-func _on_ch1_item_picked_up(item: Node) -> void:
-	if _ch1_plate_done or _ch1_teddy_carried or not is_instance_valid(_quest_guide) or item == null:
+func _on_ch1_item_picked_up(item: Node, abcd: Node = null) -> void:
+	if not is_instance_valid(_quest_guide) or item == null:
+		return
+	if not _ch1_boxes_done and (item.is_in_group("puzzle_block") or "toyblock" in item.name.to_lower()):
+		var count := int(abcd.call("get_filled_slot_count")) if (is_instance_valid(abcd) and abcd.has_method("get_filled_slot_count")) else 0
+		var req := int(abcd.get("required_count")) if (is_instance_valid(abcd) and "required_count" in abcd) else 3
+		_quest_guide.set_objective_progress(0, 0, "%d/%d (Bawa ke slot)" % [mini(count, req), req])
+		_quest_guide.show_objective_toast()
+		return
+	if _ch1_plate_done or _ch1_teddy_carried:
 		return
 	if item.is_in_group("teddy_bear") or "teddy" in item.name.to_lower():
 		_ch1_teddy_carried = true
 		_quest_guide.set_objective_progress(0, 2, "Bawa ke plate")
 		_quest_guide.show_objective_toast()
+
+
+func _on_ch1_item_dropped(_item: Node, abcd: Node = null) -> void:
+	if not _ch1_boxes_done and is_instance_valid(abcd):
+		_update_ch1_box_progress(abcd)
 
 
 func _on_ch1_plate_activated() -> void:

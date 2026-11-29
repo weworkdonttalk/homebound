@@ -188,7 +188,7 @@ size = Vector3(6.747324, 1, 7.551758)
 size = Vector3(0.8240967, 4.9455566, 9.103409)
 
 [sub_resource type="BoxMesh" id="BoxMesh_14cdr"]
-size = Vector3(0.8240967, 4.9455566, 3.0025024)
+size = Vector3(0.8240967, 4.9455566, 4.139801)
 
 [sub_resource type="BoxShape3D" id="WallCol_26"]
 size = Vector3(0.8241, 4.94556, 9.10341)
@@ -578,6 +578,21 @@ size = Vector3(3.8069928, 1, 7.551758)
 [sub_resource type="BoxShape3D" id="BoxShape3D_BoxMesh_ba4wr"]
 size = Vector3(6.401665, 1, 7.551758)
 
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_g3ksl"]
+size = Vector3(27, 0.12, 7.5)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_ow2sf"]
+size = Vector3(22, 0.12, 7.5)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_r68ny"]
+size = Vector3(38, 0.12, 7.5)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_5hpd2"]
+size = Vector3(0.8, 4, 7.5)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_7qh8g"]
+size = Vector3(48, 11, 0.3)
+
 [sub_resource type="Environment" id="Environment_dark"]
 background_mode = 1
 background_color = Color(0.01, 0.01, 0.015, 1)
@@ -917,7 +932,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.0978775, 6.175267
 mesh = SubResource("BoxMesh_14cdr")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="Map_Static/lantai 1/tembok samping" unique_id=289143523]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.0978775, 1.4810371)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.08397, 1.0978775, 2.0496864)
 mesh = SubResource("BoxMesh_14cdr")
 
 [node name="Col_MeshInstance3D" type="CollisionShape3D" parent="Map_Static/lantai 1/tembok samping" unique_id=990020027]
@@ -1060,6 +1075,15 @@ shape = SubResource("PropCol_lantai_1_clock")
 
 [node name="key" parent="Map_Static/lantai 1" unique_id=560664842 instance=ExtResource("12_6j7co")]
 transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 34.99915, 1.2606761, 2.9276695)
+
+[node name="key4" parent="Map_Static/lantai 1" unique_id=11341534 instance=ExtResource("12_6j7co")]
+transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 28.969128, 4.1788983, 0.65314746)
+
+[node name="key5" parent="Map_Static/lantai 1" unique_id=901141340 instance=ExtResource("12_6j7co")]
+transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, -0.0042235255, 8.388394, 4.951495)
+
+[node name="key3" parent="Map_Static/lantai 1" unique_id=1592662102 instance=ExtResource("12_6j7co")]
+transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 39.12607, 5.253782, 0.4668088)
 
 [node name="key2" parent="Map_Static/lantai 1" unique_id=1797701014 instance=ExtResource("12_6j7co")]
 transform = Transform3D(0.001, 0, 0, 0, -8.313864e-05, 0.0009965381, 0, -0.0009965381, -8.313864e-05, 25.99074, 0.93010867, -1.8540891)
@@ -1922,9 +1946,34 @@ shape = SubResource("BoxShape3D_BoxMesh_ba4wr")
 transform = Transform3D(0.1401437, 0, 5.183106, 0, 5.185, 0, -5.183106, 0, 0.1401437, 66.99803, -0.14713883, 15.627157)
 visible = false
 
+[node name="Occluders" type="Node3D" parent="Map_Static" unique_id=1855279108]
+
+[node name="Occ_Floor_L2_Right" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=1817325332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 3.55, 3.7)
+occluder = SubResource("BoxOccluder3D_g3ksl")
+
+[node name="Occ_Floor_L3_Left" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=470830853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.6, 3.3)
+occluder = SubResource("BoxOccluder3D_ow2sf")
+
+[node name="Occ_Floor_L4" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=1973439194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 10.8, 3.6)
+occluder = SubResource("BoxOccluder3D_r68ny")
+
+[node name="Occ_Wall_L2_Div" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=1761936937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.77, 5.6, 3.7)
+occluder = SubResource("BoxOccluder3D_5hpd2")
+
+[node name="Occ_Wall_Back_All" type="OccluderInstance3D" parent="Map_Static/Occluders" unique_id=186933895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.5, -0.2)
+occluder = SubResource("BoxOccluder3D_7qh8g")
+
 [node name="Remembered_World" type="Node3D" parent="." unique_id=990001010]
 
 [node name="Forgotten_World" type="Node3D" parent="." unique_id=990001011]
+
+[node name="TheEraser" type="Node3D" parent="Forgotten_World" unique_id=482633947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 7.68, 3.5)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=990001012]
 environment = SubResource("Environment_dark")
@@ -2015,8 +2064,11 @@ omni_attenuation = 1.3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 3, 10.9)
 script = ExtResource("ext_cam")
 target = NodePath("../Player")
+stay_mode = false
 edge_threshold_x = 3.2
 follow_offset = Vector3(0, 3, 6.4)
+damp_horizontal = 3.5
+look_ahead_distance = 1.2
 pitch_degrees = -9.5
 camera_fov = 40.0
 min_bounds = Vector3(-10, 1.8, 4)

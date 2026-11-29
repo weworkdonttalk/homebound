@@ -20,6 +20,7 @@ class_name WorldManager
 signal dimension_shifted(is_in_memory: bool)
 
 var _hud_label: Label = null
+var _hud_badge: Control = null
 var _shift_flash_rect: ColorRect = null
 var _shift_distortion_rect: ColorRect = null
 var _shift_distortion_mat: ShaderMaterial = null
@@ -107,21 +108,50 @@ func setup_shift_hud() -> void:
 	_shift_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(_shift_flash_rect)
 
-	# Text HUD
+	# TornPaper Dimension Badge (kiri atas, compact)
+	var torn_script := load("res://ui/torn_paper.gd") as Script
+	var badge: Control = torn_script.new() if torn_script else Control.new()
+	badge.name = "DimensionBadge"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.position = Vector2(22.0, 20.0)
+	badge.size = Vector2(172.0, 48.0)
+	canvas.add_child(badge)
+	_hud_badge = badge
+
 	_hud_label = Label.new()
 	_hud_label.name = "DimensionLabel"
 	_hud_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_label.anchors_preset = Control.PRESET_TOP_LEFT
-	_hud_label.offset_left = 32.0
-	_hud_label.offset_top = 28.0
+	_hud_label.position = Vector2(0.0, 2.0)
+	_hud_label.size = Vector2(172.0, 32.0)
+	_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	var settings := LabelSettings.new()
-	settings.font_size = 18
-	settings.font_color = Color(0.4, 0.85, 1.0)
-	settings.outline_size = 5
-	settings.outline_color = Color(0.02, 0.04, 0.08, 0.95)
+	var amatic := load("res://fonts/AmaticSC-Bold.ttf") as Font
+	if amatic:
+		settings.font = amatic
+	settings.font_size = 25
+	settings.font_color = Color("e8e2d4")
+	settings.outline_size = 2
+	settings.outline_color = Color(0.02, 0.03, 0.05, 0.9)
 	_hud_label.label_settings = settings
-	canvas.add_child(_hud_label)
+	badge.add_child(_hud_label)
+
+	var key_hint := Label.new()
+	key_hint.name = "ShiftHint"
+	key_hint.text = "[T]"
+	key_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	key_hint.position = Vector2(0.0, 33.0)
+	key_hint.size = Vector2(172.0, 14.0)
+	key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var hint_settings := LabelSettings.new()
+	var elite := load("res://fonts/SpecialElite-Regular.ttf") as Font
+	if elite:
+		hint_settings.font = elite
+	hint_settings.font_size = 9
+	hint_settings.font_color = Color(0.85, 0.82, 0.76, 0.72)
+	key_hint.label_settings = hint_settings
+	badge.add_child(key_hint)
 
 	_update_hud_display()
 
@@ -278,13 +308,18 @@ func _update_hud_display() -> void:
 		return
 
 	if in_memory:
-		_hud_label.text = "[T] Dimensi: DUNIA INGATAN (Remembered)"
+		_hud_label.text = "REMEMBERED"
 		if _hud_label.label_settings:
-			_hud_label.label_settings.font_color = Color(0.4, 0.88, 1.0)
+			_hud_label.label_settings.font_color = Color("e8e2d4")
 	else:
-		_hud_label.text = "[T] Dimensi: DUNIA TERLUPAKAN (Forgotten)"
+		_hud_label.text = "FORGOTTEN"
 		if _hud_label.label_settings:
-			_hud_label.label_settings.font_color = Color(1.0, 0.72, 0.35)
+			_hud_label.label_settings.font_color = Color("ddb27a")
+	if _hud_badge and is_inside_tree():
+		_hud_badge.pivot_offset = _hud_badge.size * 0.5
+		var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_hud_badge, "scale", Vector2(1.06, 1.06), 0.10)
+		tw.tween_property(_hud_badge, "scale", Vector2.ONE, 0.16)
 
 
 func apply_dimension_state(mem_active: bool, immediate: bool = false) -> void:

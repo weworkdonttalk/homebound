@@ -71,8 +71,6 @@ var _door_width: float = 1.6
 var _door_height: float = 2.8
 var _door_min_y: float = 0.0
 var _door_facing_x: float = 1.0
-var _blinding_quad: MeshInstance3D = null
-var _blinding_quad_mat: StandardMaterial3D = null
 var _blinding_spot: SpotLight3D = null
 
 func _preload_target_scene() -> void:
@@ -186,25 +184,6 @@ func _setup_door_hinge() -> void:
 
 func _ensure_blinding_portal_rig() -> void:
 	var door_pos := _get_door_world_pos()
-	if _blinding_quad == null or not is_instance_valid(_blinding_quad):
-		_blinding_quad = MeshInstance3D.new()
-		_blinding_quad.name = "BlindingPortalQuad"
-		var quad := QuadMesh.new()
-		quad.size = Vector2(maxf(_door_width * 0.92, 1.5), maxf(_door_height * 0.94, 2.4))
-		_blinding_quad.mesh = quad
-		_blinding_quad_mat = StandardMaterial3D.new()
-		_blinding_quad_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_blinding_quad_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_blinding_quad_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
-		_blinding_quad_mat.emission_enabled = true
-		_blinding_quad_mat.emission = Color(1.0, 1.0, 1.0)
-		_blinding_quad_mat.emission_energy_multiplier = 0.0
-		_blinding_quad.set_surface_override_material(0, _blinding_quad_mat)
-		add_child(_blinding_quad)
-		_blinding_quad.global_position = Vector3(door_pos.x + 0.35 * _door_facing_x, _door_min_y + _door_height * 0.5, door_pos.z)
-		_blinding_quad.rotation_degrees = Vector3(0.0, 90.0, 0.0)
-		_blinding_quad.visible = false
-
 	if _blinding_spot == null or not is_instance_valid(_blinding_spot):
 		_blinding_spot = SpotLight3D.new()
 		_blinding_spot.name = "BlindingPortalSpot"
@@ -465,8 +444,6 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 	tw.chain().tween_callback(func():
 		is_open = true
 		door_opened.emit()
-		if is_instance_valid(_blinding_quad):
-			_blinding_quad.visible = true
 		if is_instance_valid(_blinding_spot):
 			_blinding_spot.visible = true
 		if door_inner_glow:
@@ -487,10 +464,6 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 		tw.parallel().tween_property(door_inner_glow, "light_energy", maxf(glow_energy, 22.0), swing_dur)\
 			.set_trans(Tween.TRANS_SINE)\
 			.set_ease(Tween.EASE_OUT)
-	if is_instance_valid(_blinding_quad_mat):
-		tw.parallel().tween_property(_blinding_quad_mat, "emission_energy_multiplier", 28.0, swing_dur)\
-			.set_trans(Tween.TRANS_CUBIC)\
-			.set_ease(Tween.EASE_IN)
 	if is_instance_valid(_blinding_spot):
 		tw.parallel().tween_property(_blinding_spot, "light_energy", 45.0, swing_dur)\
 			.set_trans(Tween.TRANS_CUBIC)\
@@ -532,11 +505,6 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 		tw.parallel().tween_property(active_cam, "global_transform", push_xform, walk_dur)\
 			.set_trans(Tween.TRANS_SINE)\
 			.set_ease(Tween.EASE_IN_OUT)
-
-	if is_instance_valid(_blinding_quad_mat):
-		tw.parallel().tween_property(_blinding_quad_mat, "emission_energy_multiplier", 46.0, walk_dur)\
-			.set_trans(Tween.TRANS_SINE)\
-			.set_ease(Tween.EASE_IN)
 
 	# Fade-out putih penuh layar menyilaukan dimulai setelah player mulai melangkah masuk
 	if fade_rect:
