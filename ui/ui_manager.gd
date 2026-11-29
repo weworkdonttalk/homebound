@@ -169,7 +169,10 @@ func _sync_scene_ui() -> void:
 	_quest_guide.layer = 35
 	add_child(_quest_guide)
 
-	if "chapter_2" in path.to_lower():
+	if "chapter_3" in path.to_lower():
+		_quest_guide.select_quest(2, true)
+		_bind_chapter3_events(cur)
+	elif "chapter_2" in path.to_lower():
 		_quest_guide.select_quest(1, true)
 		_bind_chapter2_events(cur)
 	else:
@@ -654,3 +657,95 @@ func _sync_restored_ch2_quest() -> void:
 	if _ch2_relic_delivered:
 		_quest_guide.set_objective_progress(1, 2, "3/3 — Pintu ganda terbuka!")
 		_quest_guide.set_objective_completed(1, 2, true)
+
+
+func _bind_chapter3_events(scene_root: Node) -> void:
+	var mgr := scene_root.find_child("Chapter3PuzzleManager", true, false)
+	if mgr == null:
+		return
+	if mgr.has_signal("knock_puzzle_completed"):
+		mgr.connect("knock_puzzle_completed", _on_ch3_step_progress.bind(mgr))
+	if mgr.has_signal("initial_door_unlocked"):
+		mgr.connect("initial_door_unlocked", _on_ch3_step_progress.bind(mgr))
+	if mgr.has_signal("chase_started"):
+		mgr.connect("chase_started", _on_ch3_chase_started)
+	if mgr.has_signal("main_key_revealed"):
+		mgr.connect("main_key_revealed", _on_ch3_main_key_revealed)
+	if mgr.has_signal("main_key_obtained"):
+		mgr.connect("main_key_obtained", _on_ch3_main_key_obtained)
+	if mgr.has_signal("exit_wall_split_started"):
+		mgr.connect("exit_wall_split_started", _on_ch3_completed)
+	if mgr.has_signal("chapter_completed"):
+		mgr.connect("chapter_completed", _on_ch3_completed)
+	if mgr.has_signal("full_chapter_reset"):
+		mgr.connect("full_chapter_reset", _on_ch3_full_reset)
+
+
+func _on_ch3_step_progress(mgr: Node) -> void:
+	if not is_instance_valid(_quest_guide) or not is_instance_valid(mgr):
+		return
+	var knock_ok := bool(mgr.get("knock_puzzle_solved")) if "knock_puzzle_solved" in mgr else false
+	var init_ok := bool(mgr.get("initial_door_open")) if "initial_door_open" in mgr else false
+	var cnt := (1 if knock_ok else 0) + (1 if init_ok else 0)
+	_quest_guide.set_objective_progress(2, 0, "%d/2" % cnt)
+	_quest_guide.set_objective_completed(2, 0, cnt >= 2)
+	_quest_guide.show_objective_toast(0 if cnt < 2 else 1)
+
+
+func _on_ch3_chase_started() -> void:
+	if not is_instance_valid(_quest_guide):
+		return
+	_quest_guide.set_objective_progress(2, 1, "Monster muncul! Kabur ke L1 & sembunyi di loker")
+	_quest_guide.show_objective_toast(1)
+
+
+func _on_ch3_main_key_revealed() -> void:
+	if not is_instance_valid(_quest_guide):
+		return
+	_quest_guide.set_objective_completed(2, 1, true)
+	_quest_guide.set_objective_progress(2, 1, "Main Key ditemukan!")
+	_quest_guide.show_objective_toast(2)
+
+
+func _on_ch3_main_key_obtained() -> void:
+	if not is_instance_valid(_quest_guide):
+		return
+	_quest_guide.set_objective_completed(2, 1, true)
+	_quest_guide.set_objective_completed(2, 2, true)
+	_quest_guide.set_objective_progress(2, 2, "Lari ke tembok awal L1!")
+	_quest_guide.show_objective_toast(3)
+
+
+func _on_ch3_completed() -> void:
+	if not is_instance_valid(_quest_guide):
+		return
+	_quest_guide.set_objective_completed(2, 0, true)
+	_quest_guide.set_objective_completed(2, 1, true)
+	_quest_guide.set_objective_completed(2, 2, true)
+	_quest_guide.set_objective_completed(2, 3, true)
+	_quest_guide.show_objective_toast(3)
+
+
+func _on_ch3_full_reset() -> void:
+	if not is_instance_valid(_quest_guide):
+		return
+	_quest_guide.set_objective_completed(2, 0, false)
+	_quest_guide.set_objective_progress(2, 0, "0/2")
+	_quest_guide.set_objective_completed(2, 1, false)
+	_quest_guide.set_objective_progress(2, 1, "")
+	_quest_guide.set_objective_completed(2, 2, false)
+	_quest_guide.set_objective_progress(2, 2, "")
+	_quest_guide.set_objective_completed(2, 3, false)
+	_quest_guide.show_objective_toast(0)
+
+
+func _sync_restored_ch3_quest(mgr: Node) -> void:
+	if not is_instance_valid(_quest_guide) or not is_instance_valid(mgr):
+		return
+	_on_ch3_step_progress(mgr)
+	if bool(mgr.get("main_key_revealed_flag")):
+		_on_ch3_main_key_revealed()
+	if bool(mgr.get("main_key_picked")):
+		_on_ch3_main_key_obtained()
+	if bool(mgr.get("chapter_done")):
+		_on_ch3_completed()

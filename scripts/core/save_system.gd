@@ -123,6 +123,8 @@ static func detect_chapter(scene_root: Node) -> String:
 	if scene_root == null or not is_instance_valid(scene_root):
 		return ""
 	var p := scene_root.scene_file_path
+	if "chapter_3" in p or scene_root.find_child("Chapter3PuzzleManager", true, false) != null:
+		return "chapter_3"
 	if "chapter_1" in p or scene_root.find_child("Chapter1PuzzleManager", true, false) != null:
 		return "chapter_1"
 	if "chapter_2" in p or scene_root.find_child("Chapter2PuzzleManager", true, false) != null:
@@ -241,6 +243,17 @@ static func _bind_autosave_signals(scene_root: Node, ch: String) -> void:
 				_connect_once(r, "relic_collected", func(_relic: Node) -> void:
 					_on_milestone_autosave(scene_root, true)
 				)
+	elif ch == "chapter_3":
+		var mgr := scene_root.find_child("Chapter3PuzzleManager", true, false)
+		if mgr:
+			_connect_once(mgr, "knock_puzzle_completed", Callable(SaveSystem, "_on_milestone_autosave").bind(scene_root, true))
+			_connect_once(mgr, "initial_door_unlocked", Callable(SaveSystem, "_on_milestone_autosave").bind(scene_root, true))
+			_connect_once(mgr, "falling_doors_triggered", Callable(SaveSystem, "_on_milestone_autosave").bind(scene_root, true))
+			_connect_once(mgr, "main_key_revealed", Callable(SaveSystem, "_on_milestone_autosave").bind(scene_root, true))
+			_connect_once(mgr, "full_chapter_reset", Callable(SaveSystem, "_on_milestone_autosave").bind(scene_root, true))
+			_connect_once(mgr, "carried_key_changed", func(_new_id: String, _old_id: String) -> void:
+				_on_milestone_autosave(scene_root, false)
+			)
 
 
 static func capture_scene_state(scene_root: Node) -> Dictionary:
@@ -260,7 +273,16 @@ static func capture_scene_state(scene_root: Node) -> Dictionary:
 		state["ch1"] = _capture_ch1(scene_root)
 	elif ch == "chapter_2":
 		state["ch2"] = _capture_ch2(scene_root)
+	elif ch == "chapter_3":
+		state["ch3"] = _capture_ch3(scene_root)
 	return state
+
+
+static func _capture_ch3(scene_root: Node) -> Dictionary:
+	var mgr := scene_root.find_child("Chapter3PuzzleManager", true, false)
+	if mgr and mgr.has_method("get_save_state"):
+		return mgr.call("get_save_state") as Dictionary
+	return {}
 
 
 static func _capture_ch1(scene_root: Node) -> Dictionary:
@@ -371,6 +393,16 @@ static func restore_scene_state(scene_root: Node, data: Dictionary, ui_manager: 
 		_restore_ch1(scene_root, data.get("ch1") as Dictionary, player, ui_manager)
 	elif ch == "chapter_2" and data.get("ch2") is Dictionary:
 		_restore_ch2(scene_root, data.get("ch2") as Dictionary, player, ui_manager)
+	elif ch == "chapter_3" and data.get("ch3") is Dictionary:
+		_restore_ch3(scene_root, data.get("ch3") as Dictionary, ui_manager)
+
+
+static func _restore_ch3(scene_root: Node, ch3: Dictionary, ui_manager: Node) -> void:
+	var mgr := scene_root.find_child("Chapter3PuzzleManager", true, false)
+	if mgr and mgr.has_method("restore_state"):
+		mgr.call("restore_state", ch3)
+	if ui_manager and ui_manager.has_method("_sync_restored_ch3_quest") and mgr:
+		ui_manager.call("_sync_restored_ch3_quest", mgr)
 
 
 static func _restore_ch1(scene_root: Node, ch1: Dictionary, player: CharacterBody3D, ui_manager: Node) -> void:

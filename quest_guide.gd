@@ -36,6 +36,17 @@ var _quests: Array[Dictionary] = [
 			{"text": "Lewati pintu ganda yang terbuka & masuk ke pintu cahaya", "complete": false, "progress": ""},
 		],
 	},
+	{
+		"title": "Rumah Seribu Pintu",
+		"chapter": "BAB III  /  CORRIDOR OF DOORS",
+		"description": "Pecahkan teka-teki ketukan gema di Lantai 2 ([T] untuk memperjelas gema & [E] untuk mengetuk), temukan kunci awal aula, lalu cari Main Key di balik salah satu dari 3 pintu. Hati-hati jebakan, dan gunakan [E] pada loker/lemari untuk bersembunyi!",
+		"objectives": [
+			{"text": "Pecahkan puzzle Gema Pintu Lt 2 & buka pintu pembatas Lantai 1", "complete": false, "progress": "0/2"},
+			{"text": "Cari kunci yang benar di Lantai 3 & buka pintu demi Main Key", "complete": false, "progress": ""},
+			{"text": "Ambil Main Key & hindari kejaran (sembunyi di loker dengan [E])", "complete": false, "progress": ""},
+			{"text": "Bawa Main Key ke tembok belakang L1 untuk membelah jalan keluar", "complete": false, "progress": ""},
+		],
+	},
 ]
 
 var _selected_quest := 0

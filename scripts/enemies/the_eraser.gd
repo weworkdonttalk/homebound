@@ -50,6 +50,8 @@ enum State { PATROL, CHASE, INVESTIGATE, ATTACK, STUNNED, CUTSCENE }
 
 @export_group("Dimension Sync")
 @export_enum("Always", "Remembered", "Forgotten") var active_dimension: String = "Always"
+@export var use_chapter2_safe_room: bool = true
+@export var dormant_until_activated: bool = false
 
 @export_group("Floor Teleport & Tactical Blink")
 @export var floor_diff_threshold: float = 2.2
@@ -124,6 +126,7 @@ var _active_jumpscare_cam: Camera3D = null
 
 var _floor1_anchors: Array[Marker3D] = []
 var _floor2_anchors: Array[Marker3D] = []
+var _floor3_anchors: Array[Marker3D] = []
 var _hide_spot_nodes: Array[Node3D] = []
 var _safe_room_zone: Area3D = null
 var _safe_door: Node3D = null
@@ -305,12 +308,17 @@ func _resolve_waypoints_and_anchors() -> void:
 			_anchor_forgotten = scene.find_child("AnchorForgotten", true, false) as Marker3D
 		_resolve_floor_anchors_from(scene.find_child("Floor1_Anchors", true, false), _floor1_anchors)
 		_resolve_floor_anchors_from(scene.find_child("Floor2_Anchors", true, false), _floor2_anchors)
-		_safe_room_zone = scene.find_child("SafeRoomZone", true, false) as Area3D
-		_safe_door = scene.find_child("TembokKebelahDepan", true, false) as Node3D
+		_resolve_floor_anchors_from(scene.find_child("Floor3_Anchors", true, false), _floor3_anchors)
+		if use_chapter2_safe_room:
+			_safe_room_zone = scene.find_child("SafeRoomZone", true, false) as Area3D
+			_safe_door = scene.find_child("TembokKebelahDepan", true, false) as Node3D
 		_hide_spot_nodes.clear()
+		for spot in scene.find_children("*", "HidingSpot", true, false):
+			if spot is Node3D:
+				_hide_spot_nodes.append(spot as Node3D)
 		for spot_name in ["TableHideZone", "WardrobeHideSpot", "HideInsidePoint"]:
 			var sn := scene.find_child(spot_name, true, false) as Node3D
-			if sn:
+			if sn and not _hide_spot_nodes.has(sn):
 				_hide_spot_nodes.append(sn)
 
 
@@ -324,6 +332,8 @@ func _resolve_floor_anchors_from(container: Node, out_list: Array[Marker3D]) -> 
 
 
 func _is_dimension_active() -> bool:
+	if dormant_until_activated:
+		return false
 	match active_dimension:
 		"Remembered":
 			return _is_in_memory
@@ -415,12 +425,14 @@ func _physics_process(delta: float) -> void:
 			_process_cutscene(delta)
 
 	move_and_slide()
-	if global_position.y >= 5.0 and global_position.x < 59.35 and (_is_player_in_safe_room() or _is_safe_door_locked()):
+	if use_chapter2_safe_room and global_position.y >= 5.0 and global_position.x < 59.35 and (_is_player_in_safe_room() or _is_safe_door_locked()):
 		global_position.x = 59.35
 		velocity.x = maxf(velocity.x, 0.0)
 
 
 func _is_player_in_safe_room() -> bool:
+	if not use_chapter2_safe_room:
+		return false
 	if _player == null or not is_instance_valid(_player):
 		return false
 	if "is_in_safe_room" in _player and bool(_player.get("is_in_safe_room")):
@@ -429,12 +441,16 @@ func _is_player_in_safe_room() -> bool:
 
 
 func _is_safe_door_locked() -> bool:
+	if not use_chapter2_safe_room:
+		return false
 	if _safe_door and is_instance_valid(_safe_door) and "requires_relic_unlock" in _safe_door:
 		return bool(_safe_door.get("requires_relic_unlock"))
 	return false
 
 
 func _is_point_in_safe_room(world_pos: Vector3) -> bool:
+	if not use_chapter2_safe_room:
+		return false
 	if _safe_room_zone and is_instance_valid(_safe_room_zone):
 		var col := _safe_room_zone.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		if col and col.shape is BoxShape3D:
@@ -1000,6 +1016,127 @@ func _resolve_consciousness_eyelids() -> void:
 		_bottom_eyelid = layer.get_node_or_null("BottomEyelid") as ColorRect
 
 
+## Dipanggil saat pemain membuka pintu jebakan Chapter 3: memicu 3D Jumpscare & Blackout,
+## lalu mengeksekusi callback full-reset selama layar gelap sebelum kelopak mata terbuka kembali.
+func trigger_trap_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callable = Callable()) -> void:
+	if _is_hit_sequence_active or hit_player == null or not is_instance_valid(hit_player):
+		return
+	_is_hit_sequence_active = true
+	_resolve_consciousness_eyelids()
+	if hit_player.has_method("force_exit_hiding"):
+		hit_player.call("force_exit_hiding")
+	_was_player_hidden = false
+	_spotted_player_hiding = false
+	_set_player_locked(hit_player, true)
+	velocity = Vector3.ZERO
+	if nav_agent and nav_agent.avoidance_enabled:
+		nav_agent.set_velocity(Vector3.ZERO)
+
+	_face_point(hit_player.global_position, 1.0, 1.0)
+	_change_state(State.STUNNED)
+	if _playback:
+		_playback.start(&"Attack")
+
+	var scene_root := get_tree().current_scene if get_tree() else null
+	var rig := scene_root.find_child("CameraRig", true, false) as Node3D if scene_root else null
+	var rig_cam: Camera3D = null
+	if rig and "camera" in rig and rig.get("camera") is Camera3D:
+		rig_cam = rig.get("camera") as Camera3D
+	elif get_viewport():
+		rig_cam = get_viewport().get_camera_3d()
+
+	if rig and "is_cutscene_override" in rig:
+		rig.set("is_cutscene_override", true)
+	if rig and "_is_focusing" in rig:
+		rig.set("_is_focusing", true)
+
+	visible = true
+	var jumpscare_cam := Camera3D.new()
+	jumpscare_cam.name = "TrapJumpscareCam"
+	jumpscare_cam.fov = 56.0
+	jumpscare_cam.near = 0.05
+	add_child(jumpscare_cam)
+
+	_active_jumpscare_cam = jumpscare_cam
+	_jumpscare_elapsed = 0.0
+	_jumpscare_active = true
+	_update_jumpscare_frame(0.0)
+	jumpscare_cam.current = true
+
+	if jumpscare_face_light:
+		jumpscare_face_light.light_color = Color(0.95, 0.92, 0.88)
+		jumpscare_face_light.omni_range = 4.0
+		jumpscare_face_light.shadow_enabled = false
+		jumpscare_face_light.light_energy = 6.5
+
+	var post_state := _spike_horror_overlay()
+	_play_jumpscare_stinger()
+
+	await get_tree().create_timer(jumpscare_duration * 0.5).timeout
+	if not is_inside_tree():
+		return
+	if _jumpscare_active and _playback:
+		_playback.start(&"Attack")
+	await get_tree().create_timer(jumpscare_duration * 0.5).timeout
+	if not is_inside_tree():
+		return
+
+	_animate_eyelids(0.0, 0.52, 0.48, 1.0, blackout_close_duration, Tween.TRANS_CUBIC, Tween.EASE_IN)
+	await get_tree().create_timer(blackout_close_duration).timeout
+	if not is_inside_tree():
+		return
+
+	_jumpscare_active = false
+	_active_jumpscare_cam = null
+	if jumpscare_face_light:
+		jumpscare_face_light.light_energy = 0.0
+	if visual_model:
+		visual_model.rotation = Vector3.ZERO
+	if _playback:
+		_playback.start(&"Idle")
+
+	if on_blackout_cb.is_valid():
+		on_blackout_cb.call()
+
+	if is_instance_valid(rig_cam):
+		rig_cam.current = true
+		rig_cam.rotation_degrees.z = 7.0
+	if is_instance_valid(jumpscare_cam):
+		jumpscare_cam.queue_free()
+
+	await get_tree().create_timer(blackout_hold_duration).timeout
+	if not is_inside_tree():
+		return
+
+	_restore_horror_overlay(post_state, wakeup_duration)
+	if is_instance_valid(rig_cam):
+		var tilt_tw := create_tween()
+		tilt_tw.tween_property(rig_cam, "rotation_degrees:z", 0.0, wakeup_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	_animate_eyelids(-0.22, 0.30, 0.70, 1.22, wakeup_duration * 0.28, Tween.TRANS_SINE, Tween.EASE_OUT)
+	await get_tree().create_timer(wakeup_duration * 0.28).timeout
+	if not is_inside_tree():
+		return
+	_animate_eyelids(0.0, 0.52, 0.48, 1.0, wakeup_duration * 0.16, Tween.TRANS_QUAD, Tween.EASE_IN)
+	await get_tree().create_timer(wakeup_duration * 0.16).timeout
+	if not is_inside_tree():
+		return
+	_animate_eyelids(-0.55, 0.0, 1.0, 1.55, wakeup_duration * 0.56, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	await get_tree().create_timer(wakeup_duration * 0.56).timeout
+	if not is_inside_tree():
+		return
+
+	if rig and "_is_focusing" in rig:
+		rig.set("_is_focusing", false)
+	if rig and "is_cutscene_override" in rig:
+		rig.set("is_cutscene_override", false)
+	if is_instance_valid(rig_cam):
+		rig_cam.rotation_degrees.z = 0.0
+
+	_set_player_locked(hit_player, false)
+	_is_hit_sequence_active = false
+
+
 func _run_integrated_hit_sequence(hit_player: CharacterBody3D) -> void:
 	_resolve_consciousness_eyelids()
 	if hit_player and is_instance_valid(hit_player) and hit_player.has_method("force_exit_hiding"):
@@ -1371,6 +1508,18 @@ func _erase_or_banish_carried_item(player: CharacterBody3D) -> bool:
 				memory_theft_triggered.emit(null, _is_in_memory, global_position)
 				return true
 
+	if get_tree():
+		var ch3_mgr := get_tree().get_first_node_in_group("chapter3_manager")
+		if ch3_mgr and "active_carried_key" in ch3_mgr and not String(ch3_mgr.get("active_carried_key")).is_empty():
+			var key_node := ch3_mgr.get("active_key_node") as Node3D
+			if key_node and is_instance_valid(key_node):
+				_spawn_memory_theft_particles(key_node.global_position, _is_in_memory)
+			if ch3_mgr.has_method("return_active_key_to_home"):
+				ch3_mgr.call("return_active_key_to_home", true)
+			_pulse_camera_shake(0.32, 0.16)
+			memory_theft_triggered.emit(null, _is_in_memory, global_position)
+			return true
+
 	var carried_item := _get_carried_item(player)
 	if carried_item != null:
 		_perform_memory_theft(player, carried_item)
@@ -1525,14 +1674,17 @@ func _pulse_camera_shake(duration: float, intensity: float) -> void:
 
 
 func _get_floor_waypoints() -> Array[Marker3D]:
-	var floor_pool := _floor2_anchors if global_position.y >= 3.0 else _floor1_anchors
+	var all_anchors: Array[Marker3D] = []
+	all_anchors.append_array(_floor1_anchors)
+	all_anchors.append_array(_floor2_anchors)
+	all_anchors.append_array(_floor3_anchors)
 	var filtered: Array[Marker3D] = []
 	for wp in _waypoints:
 		if is_instance_valid(wp) and absf(wp.global_position.y - global_position.y) <= floor_diff_threshold and not _is_point_in_safe_room(wp.global_position):
 			filtered.append(wp)
 	if filtered.is_empty():
-		for a in floor_pool:
-			if is_instance_valid(a) and not _is_point_in_safe_room(a.global_position):
+		for a in all_anchors:
+			if is_instance_valid(a) and absf(a.global_position.y - global_position.y) <= floor_diff_threshold and not _is_point_in_safe_room(a.global_position):
 				filtered.append(a)
 	return filtered if not filtered.is_empty() else _waypoints
 
@@ -1595,6 +1747,7 @@ func _pick_teleport_anchor(player_pos: Vector3, allow_fallback: bool) -> Vector3
 	var pool: Array[Marker3D] = []
 	pool.append_array(_floor1_anchors)
 	pool.append_array(_floor2_anchors)
+	pool.append_array(_floor3_anchors)
 	if pool.is_empty():
 		pool.append_array(_waypoints)
 

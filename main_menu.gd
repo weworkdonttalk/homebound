@@ -118,7 +118,11 @@ func _on_load_game_requested() -> void:
 			ui.call("show_no_save_toast")
 		return
 	var chapter := String(save_data.get("chapter", "chapter_1"))
-	var target_scene := "res://scenes/levels/chapter_2.tscn" if chapter == "chapter_2" else CHAPTER_1_SCENE_PATH
+	var target_scene := CHAPTER_1_SCENE_PATH
+	if chapter == "chapter_3":
+		target_scene = "res://scenes/levels/chapter_3.tscn"
+	elif chapter == "chapter_2":
+		target_scene = "res://scenes/levels/chapter_2.tscn"
 	_starting_game = true
 	if ui != null:
 		ui.mouse_filter = Control.MOUSE_FILTER_IGNORE

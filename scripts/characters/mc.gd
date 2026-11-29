@@ -139,6 +139,7 @@ var is_hidden: bool = false
 var is_in_wardrobe: bool = false
 var is_in_safe_room: bool = false
 var custom_interact_hint: String = ""
+var _scoped_interact_hints: Dictionary = {}
 var current_hiding_spot: Node = null
 var nearby_hiding_spots: Array[Node] = []
 var floating_relics: Array[Node3D] = []
@@ -524,6 +525,12 @@ func update_interact_hint() -> void:
 		hint_label.visible = true
 		return
 
+	var priority_hint := _get_active_scoped_hint(true)
+	if not priority_hint.is_empty():
+		hint_label.text = priority_hint
+		hint_label.visible = true
+		return
+
 	var hide_spot := _get_preferred_hiding_spot()
 	if hide_spot and hide_spot.has_method("is_wardrobe_spot") and bool(hide_spot.call("is_wardrobe_spot")):
 		hint_label.text = str(hide_spot.call("get_interact_prompt", self))
@@ -552,6 +559,12 @@ func update_interact_hint() -> void:
 		hint_label.visible = true
 		return
 
+	var fallback_scoped := _get_active_scoped_hint(false)
+	if not fallback_scoped.is_empty():
+		hint_label.text = fallback_scoped
+		hint_label.visible = true
+		return
+
 	if not custom_interact_hint.is_empty():
 		hint_label.text = custom_interact_hint
 		hint_label.visible = true
@@ -560,8 +573,66 @@ func update_interact_hint() -> void:
 	hint_label.visible = false
 
 
-func set_custom_interact_hint(text: String) -> void:
-	custom_interact_hint = text
+func _get_active_scoped_hint(priority_only: bool) -> String:
+	var best_text := ""
+	var best_dist := INF
+	var keys := _scoped_interact_hints.keys()
+	for k in keys:
+		var entry: Variant = _scoped_interact_hints.get(k)
+		if not (entry is Dictionary):
+			_scoped_interact_hints.erase(k)
+			continue
+		var owner_obj: Variant = entry.get("owner")
+		if owner_obj == null or not is_instance_valid(owner_obj):
+			_scoped_interact_hints.erase(k)
+			continue
+		var is_prio := (owner_obj is Node) and (owner_obj as Node).is_in_group("ch3_priority_interact")
+		if priority_only and not is_prio:
+			continue
+		var txt := String(entry.get("text", ""))
+		if txt.is_empty():
+			continue
+		var d := global_position.distance_squared_to((owner_obj as Node3D).global_position) if owner_obj is Node3D else 0.0
+		if d < best_dist:
+			best_dist = d
+			best_text = txt
+	return best_text
+
+
+func _get_priority_interact_owner() -> Node:
+	var best: Node = null
+	var best_dist := INF
+	for k in _scoped_interact_hints.keys():
+		var entry: Variant = _scoped_interact_hints.get(k)
+		if not (entry is Dictionary):
+			continue
+		var owner_obj: Variant = entry.get("owner")
+		if owner_obj == null or not is_instance_valid(owner_obj) or not (owner_obj is Node):
+			continue
+		var node := owner_obj as Node
+		if not node.is_in_group("ch3_priority_interact"):
+			continue
+		if String(entry.get("text", "")).is_empty():
+			continue
+		var d := global_position.distance_squared_to((node as Node3D).global_position) if node is Node3D else 0.0
+		if d < best_dist:
+			best_dist = d
+			best = node
+	return best
+
+
+func set_custom_interact_hint(arg1: Variant, arg2: Variant = null) -> void:
+	if arg2 == null:
+		custom_interact_hint = str(arg1) if arg1 != null else ""
+	else:
+		var owner_obj := arg1 as Object
+		var text := str(arg2)
+		if owner_obj != null:
+			var id := owner_obj.get_instance_id()
+			if text.is_empty():
+				_scoped_interact_hints.erase(id)
+			else:
+				_scoped_interact_hints[id] = {"owner": owner_obj, "text": text}
 	update_interact_hint()
 
 
@@ -618,6 +689,14 @@ func _input(event: InputEvent) -> void:
 	# E saat membawa barang: taruh dulu, tanpa cek jarak pickup.
 	if item_dipegang != null:
 		taruh_item()
+		return
+
+	# Prioritas interaksi Chapter 3 (kunci melayang / pintu puzzle / exit) sebelum masuk loker/wardrobe.
+	var prio_owner := _get_priority_interact_owner()
+	if prio_owner != null:
+		if prio_owner.has_method("try_priority_interact") and bool(prio_owner.call("try_priority_interact")):
+			get_viewport().set_input_as_handled()
+			update_interact_hint()
 		return
 
 	# E saat dekat lemari kayu: masuk/keluar tempat persembunyian.

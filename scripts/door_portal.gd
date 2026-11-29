@@ -38,6 +38,10 @@ signal door_closed
 ## Jarak deteksi langsung ke pusat pintu kayu (meter) sebagai pengaman ganda
 @export var trigger_distance_threshold: float = 1.8
 
+## Mode Chapter 3: Portal menghadap sumbu -Z (tembok belakang) tanpa WoodenDoor
+@export var portal_facing_z: bool = false
+@export var skip_wooden_door_setup: bool = false
+
 @export_group("Node References")
 ## Node engsel daun pintu (Object_3 berada di bawah DoorHinge)
 @export var door_hinge: Node3D = null
@@ -92,6 +96,9 @@ func _ready() -> void:
 	_setup_fade_overlay()
 
 func _setup_door_hinge() -> void:
+	if skip_wooden_door_setup:
+		_door_center_world = global_position + Vector3(0.0, 1.4, 0.0)
+		return
 	# Jika door_hinge sudah ada dan valid, tidak perlu buat ulang
 	if door_hinge and is_instance_valid(door_hinge) and door_hinge.get_parent() == self:
 		return
@@ -185,6 +192,8 @@ func _setup_door_hinge() -> void:
 func _ensure_blinding_portal_rig() -> void:
 	var door_pos := _get_door_world_pos()
 	if _blinding_spot == null or not is_instance_valid(_blinding_spot):
+		_blinding_spot = get_node_or_null("BlindingPortalSpot") as SpotLight3D
+	if _blinding_spot == null or not is_instance_valid(_blinding_spot):
 		_blinding_spot = SpotLight3D.new()
 		_blinding_spot.name = "BlindingPortalSpot"
 		_blinding_spot.light_color = Color(1.0, 1.0, 1.0)
@@ -195,8 +204,12 @@ func _ensure_blinding_portal_rig() -> void:
 		_blinding_spot.spot_attenuation = 0.85
 		add_child(_blinding_spot)
 		var spot_y := maxf(_door_min_y + _door_height * 0.35, global_position.y + 1.8)
-		_blinding_spot.global_position = Vector3(door_pos.x + 0.85 * _door_facing_x, spot_y, door_pos.z)
-		_blinding_spot.look_at(Vector3(door_pos.x - 10.0 * _door_facing_x, spot_y - 0.8, door_pos.z), Vector3.UP)
+		if portal_facing_z:
+			_blinding_spot.global_position = Vector3(door_pos.x, spot_y, door_pos.z - 0.85)
+			_blinding_spot.look_at(Vector3(door_pos.x, spot_y - 0.8, door_pos.z + 10.0), Vector3.UP)
+		else:
+			_blinding_spot.global_position = Vector3(door_pos.x + 0.85 * _door_facing_x, spot_y, door_pos.z)
+			_blinding_spot.look_at(Vector3(door_pos.x - 10.0 * _door_facing_x, spot_y - 0.8, door_pos.z), Vector3.UP)
 		_blinding_spot.visible = false
 
 func _setup_components() -> void:
@@ -414,8 +427,8 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 	var cam_pullback := clampf(_door_width * 1.1, 2.6, 6.8)
 	var cam_height := clampf(_door_width * 0.42, 1.85, 2.75)
 	var look_height := clampf(_door_width * 0.52, 1.5, 3.2)
-	var cam_pos := Vector3(door_world_pos.x - cam_pullback * _door_facing_x, player.global_position.y + cam_height, door_world_pos.z + 1.05)
-	var cam_look_target := Vector3(door_world_pos.x + 0.4 * _door_facing_x, player.global_position.y + look_height, door_world_pos.z)
+	var cam_pos := Vector3(door_world_pos.x, player.global_position.y + cam_height, door_world_pos.z + cam_pullback) if portal_facing_z else Vector3(door_world_pos.x - cam_pullback * _door_facing_x, player.global_position.y + cam_height, door_world_pos.z + 1.05)
+	var cam_look_target := Vector3(door_world_pos.x, player.global_position.y + look_height, door_world_pos.z - 0.6) if portal_facing_z else Vector3(door_world_pos.x + 0.4 * _door_facing_x, player.global_position.y + look_height, door_world_pos.z)
 	var target_cam_transform := Transform3D(Basis(), cam_pos).looking_at(cam_look_target, Vector3.UP)
 
 	var tw := create_tween()
@@ -486,7 +499,7 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 
 	var walk_dur := 1.75
 	var walk_depth := clampf(_door_width * 0.42, 1.4, 2.6)
-	var walk_target := Vector3(door_world_pos.x + walk_depth * _door_facing_x, player.global_position.y, door_world_pos.z)
+	var walk_target := Vector3(door_world_pos.x, player.global_position.y, door_world_pos.z - walk_depth) if portal_facing_z else Vector3(door_world_pos.x + walk_depth * _door_facing_x, player.global_position.y, door_world_pos.z)
 	tw.tween_property(player, "global_position", walk_target, walk_dur)\
 		.set_trans(Tween.TRANS_SINE)\
 		.set_ease(Tween.EASE_IN_OUT)
@@ -499,8 +512,8 @@ func start_cinematic_cutscene(char_player: CharacterBody3D) -> void:
 				.set_ease(Tween.EASE_IN_OUT)
 
 	if active_cam:
-		var push_pos := Vector3(door_world_pos.x - clampf(_door_width * 0.48, 1.2, 2.8) * _door_facing_x, player.global_position.y + 1.95, door_world_pos.z + 0.35)
-		var push_look := Vector3(door_world_pos.x + 2.5 * _door_facing_x, player.global_position.y + 2.1, door_world_pos.z)
+		var push_pos := Vector3(door_world_pos.x, player.global_position.y + 1.95, door_world_pos.z + clampf(_door_width * 0.48, 1.4, 2.8)) if portal_facing_z else Vector3(door_world_pos.x - clampf(_door_width * 0.48, 1.2, 2.8) * _door_facing_x, player.global_position.y + 1.95, door_world_pos.z + 0.35)
+		var push_look := Vector3(door_world_pos.x, player.global_position.y + 2.1, door_world_pos.z - 2.5) if portal_facing_z else Vector3(door_world_pos.x + 2.5 * _door_facing_x, player.global_position.y + 2.1, door_world_pos.z)
 		var push_xform := Transform3D(Basis(), push_pos).looking_at(push_look, Vector3.UP)
 		tw.parallel().tween_property(active_cam, "global_transform", push_xform, walk_dur)\
 			.set_trans(Tween.TRANS_SINE)\
