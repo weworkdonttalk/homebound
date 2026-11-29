@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://c7tptr7gvwiy" path="res://assets/chap 3/asset 1/a_forest_3_with_a_road_at_night_for_game (1).glb" id="21_rs6yn"]
 [ext_resource type="Script" uid="uid://cihmjpn0cin6k" path="res://scripts/gameplay/ch3_knock_door.gd" id="24_2sulh"]
 [ext_resource type="Script" uid="uid://e6wgrj1fq0hu" path="res://scripts/characters/headlamp_attachment.gd" id="24_g3ksl"]
+[ext_resource type="PackedScene" uid="uid://cp4ja8unwfubw" path="res://assets/chap 3/asset 1/door_knob.glb" id="26_ryqsc"]
 [ext_resource type="Script" uid="uid://w5k36cfp7101" path="res://scripts/core/chapter3_puzzle_manager.gd" id="36_g2737"]
 [ext_resource type="NavigationMesh" uid="uid://cf4qefxhv8eme" path="res://scenes/levels/chapter_3_navmesh.tres" id="37_nv4qm"]
 [ext_resource type="Script" uid="uid://ly0oqvm1cbdu" path="res://scripts/door_portal.gd" id="38_evu7d"]
@@ -655,7 +656,7 @@ shader_parameter/vignette_opacity = 0.96
 shader_parameter/aspect_correction = 0.7
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_spawn"]
-size = Vector3(11.0, 4, 10)
+size = Vector3(11, 4, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone_l1_desk"]
 size = Vector3(24.52, 4, 9.5)
@@ -1197,7 +1198,7 @@ transform = Transform3D(0.808086, 0.589064, 0, -0.589064, 0.808086, 0, 0, 0, 1, 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Map_Static/lantai 1/StairRamp_1_to_2" unique_id=990001002]
 shape = SubResource("BoxShape3D_ramp_1_2")
 
-[node name="MainKey" type="Node3D" parent="Map_Static/lantai 1" unique_id=1957194514 instance=ExtResource("12_6j7co")]
+[node name="MainKey" parent="Map_Static/lantai 1" unique_id=1957194514 instance=ExtResource("12_6j7co")]
 transform = Transform3D(0.001, 0, 0, 0, 0.0010000002, 0, 0, 0, 0.0010000002, 25.94, 1.1111089, -0.82410526)
 script = ExtResource("15_ryqsc")
 key_id = "key_main_exit"
@@ -2033,7 +2034,7 @@ transform = Transform3D(1, 0, 0, 0, 0.12051821, 0, 0, 0, 1, 32.876038, 10.805078
 shape = SubResource("BoxShape3D_BoxMesh_ba4wr")
 
 [node name="Sketchfab_Scene" parent="Map_Static" unique_id=1694935074 instance=ExtResource("21_rs6yn")]
-transform = Transform3D(0.1401437, 0, 5.183106, 0, 5.185, 0, -5.183106, 0, 0.1401437, 66.99803, -0.14713883, 15.627157)
+transform = Transform3D(0.1401437, 0, 5.183106, 0, 5.185, 0, -5.183106, 0, 0.1401437, 66.99425, -0.1932323, 15.677708)
 
 [node name="Occluders" type="Node3D" parent="Map_Static" unique_id=1855279108]
 visible = false
@@ -2062,6 +2063,9 @@ occluder = SubResource("BoxOccluder3D_5hpd2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.5, -0.2)
 visible = false
 occluder = SubResource("BoxOccluder3D_7qh8g")
+
+[node name="Sketchfab_Scene2" parent="Map_Static" unique_id=1245485909 instance=ExtResource("26_ryqsc")]
+transform = Transform3D(0.08162615, 0, -3.534843, 0, 16.699045, 0, 16.953213, 0, 0.017019562, 45.545025, 1.1721855, 4.0597143)
 
 [node name="Remembered_World" type="Node3D" parent="." unique_id=990001010]
 
@@ -2242,6 +2246,30 @@ light_volumetric_fog_energy = 3.5
 omni_range = 9.5
 omni_attenuation = 1.4
 
+[node name="OmniLight_L1_MoonRim2" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=287089382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.51656, 1.5279171, 3.273074)
+light_color = Color(0.28, 0.42, 0.68, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 3.5
+omni_range = 9.5
+omni_attenuation = 1.4
+
+[node name="OmniLight_L1_MoonRim3" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=872454155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.51656, 1.5279171, 10.226597)
+light_color = Color(0.28, 0.42, 0.68, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 3.5
+omni_range = 9.5
+omni_attenuation = 1.4
+
+[node name="OmniLight_L1_MoonRim4" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=1501466064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.51656, 1.5279171, 3.273074)
+light_color = Color(0.28, 0.42, 0.68, 1)
+light_energy = 1.15
+light_volumetric_fog_energy = 3.5
+omni_range = 9.5
+omni_attenuation = 1.4
+
 [node name="OmniLight_L1_CoolFill" type="OmniLight3D" parent="SpotLights_LampFader" unique_id=3829402]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 2.2, 1.8)
 light_color = Color(0.22, 0.46, 0.65, 1)
@@ -2317,6 +2345,16 @@ light_energy = 4.393
 light_volumetric_fog_energy = 8.5
 shadow_enabled = true
 spot_range = 125.602
+spot_attenuation = 0.95
+spot_angle = 38.0
+
+[node name="MoonBeam_L4" type="SpotLight3D" parent="SpotLights_LampFader" unique_id=1596653607]
+transform = Transform3D(0.05557385, -0.45806396, 0.8871803, 0.38682252, 0.82903755, 0.40381318, -0.9204781, 0.32073987, 0.22326228, 73.46636, 5.8738766, 13.689124)
+light_color = Color(0.52, 0.72, 1, 1)
+light_energy = 16.0
+light_volumetric_fog_energy = 8.5
+shadow_enabled = true
+spot_range = 4096.0
 spot_attenuation = 0.95
 spot_angle = 38.0
 
@@ -2632,7 +2670,7 @@ forgotten_anchor = NodePath("../TheEraserMemoryAnchors/AnchorForgotten")
 use_chapter2_safe_room = false
 dormant_until_activated = true
 
-[node name="VisualModel" type="Node3D" parent="TheEraser" unique_id=84907819 instance=ExtResource("43_0j4o3")]
+[node name="VisualModel" parent="TheEraser" unique_id=84907819 instance=ExtResource("43_0j4o3")]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TheEraser" unique_id=1289721742]

@@ -51,16 +51,27 @@ func _setup_visuals() -> void:
 	if body == null:
 		body = StaticBody3D.new()
 		body.name = "PlinthBody"
+		# top_level must be set before add_child(), otherwise the body briefly
+		# inherits this candle's non-uniform scale and Jolt reports it.
+		body.top_level = true
 		body.collision_layer = 1
 		body.collision_mask = 0
+		var scale := global_transform.basis.get_scale()
 		var col := CollisionShape3D.new()
 		var cshape := CylinderShape3D.new()
-		cshape.radius = 0.42
-		cshape.height = 0.95
+		# Bake the candle's scale into the shape. Jolt rejects a non-uniform
+		# scale on a physics body, so the body itself stays unscaled.
+		cshape.radius = 0.42 * maxf(scale.x, scale.z)
+		cshape.height = 0.95 * scale.y
 		col.shape = cshape
-		col.position = Vector3(0.0, 0.475, 0.0)
+		col.position = Vector3(0.0, 0.475 * scale.y, 0.0)
 		body.add_child(col)
+		body.transform = Transform3D(global_transform.basis.orthonormalized(), global_transform.origin)
 		add_child(body)
+	else:
+		# Keep the body's world transform free of the candle's non-uniform scale.
+		body.top_level = true
+		body.global_transform = Transform3D(global_transform.basis.orthonormalized(), global_transform.origin)
 
 	# 2. Model lilin dari aset proyek
 	var model := get_node_or_null("CandleModel") as Node3D

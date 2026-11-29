@@ -7,11 +7,26 @@ extends Node3D
 ## with dust particles & PortalLightGate glow, then walks the player out into white fade.
 
 const ENDING_CREDITS_SCENE_PATH := "res://scenes/ending/ending_credits.tscn"
+const WIND_STREAKS_SCRIPT: Script = preload("res://wind_streaks.gd")
+const FALL_DEPTH: float = 12.0
+const ASH_COLOR := Color(0.72, 0.70, 0.66)
 
 @export var required_key_id: String = "key_main_exit"
 @export var interact_range: float = 3.2
 @export var split_offset_z: float = 2.15
 @export var split_duration: float = 1.50
+
+@export_group("Ending Cutscene")
+## Node keyhole asli di dinding keluar (door_knob.glb).
+@export var keyhole_node_path: NodePath = NodePath("Map_Static/Sketchfab_Scene2")
+## Koreksi halus bila pusat mesh keyhole tidak pas di lubangnya.
+@export var keyhole_anchor_offset: Vector3 = Vector3.ZERO
+## Jarak kunci melayang di depan keyhole sebelum disisipkan.
+@export var key_hover_distance: float = 0.45
+## Kedalaman batang kunci yang masuk ke lubang (meter).
+@export var key_insert_depth: float = 0.05
+## Rotasi kunci saat menyentuh lubang.
+@export var key_insert_euler_deg: Vector3 = Vector3(0.0, 0.0, 90.0)
 
 var is_split: bool = false
 
@@ -29,6 +44,12 @@ var _right_col_closed: Vector3 = Vector3.ZERO
 var _beacon_light: OmniLight3D = null
 var _hint_active: bool = false
 var _tween: Tween = null
+
+# Referensi yang dipakai fase ending (kunci -> hutan -> jumpscare -> jatuh)
+var _cut_cam: Camera3D = null
+var _walkway: StaticBody3D = null
+var _ash_rect: ColorRect = null
+var _ending_started: bool = false
 
 
 func _ready() -> void:
@@ -201,50 +222,72 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
 	var base_y := maxf(_player.global_position.y, 0.065)
 	var stand_pos := Vector3(44.25, base_y, 4.11)
-	var walk_end_pos := Vector3(51.85, base_y, 4.11)
+	var walk_end_pos := Vector3(56.5, base_y, 4.11)
 	var v_node := _player.get("visual_node") as Node3D
 	var b_node := _player.get("body") as Node3D
 	var anim_player := _get_player_animation_player(_player)
 
-	# Walkway collider outside east wall so player & camera stay grounded on the forest path
+	# --- Titik keyhole diambil dari node asli, bukan angka mati ---------------
+	var anchor := _resolve_keyhole_anchor(scene_root)
+	var hole_pos: Vector3 = anchor.get("pos", Vector3(45.545, 1.62, 4.06))
+	var out_dir: Vector3 = anchor.get("normal", Vector3.LEFT)
+	var in_dir := -out_dir
+
+	# --- Panggung hutan di luar tembok ---------------------------------------
 	var walkway := StaticBody3D.new()
 	walkway.name = "ExitForestWalkway"
 	var w_shape := CollisionShape3D.new()
 	var w_box := BoxShape3D.new()
-	w_box.size = Vector3(20.0, 0.5, 10.0)
+	w_box.size = Vector3(34.0, 0.5, 12.0)
 	w_shape.shape = w_box
 	walkway.add_child(w_shape)
 	scene_root.add_child(walkway)
-	walkway.global_position = Vector3(54.0, base_y - 0.25, 4.11)
+	walkway.global_position = Vector3(58.0, base_y - 0.25, 4.11)
+	_walkway = walkway
 
-	# Moonlight accent illuminating the night forest trees & road outside the split wall
 	var corridor_fill := OmniLight3D.new()
 	corridor_fill.name = "CorridorEndingFill"
-	corridor_fill.light_color = Color(0.86, 0.84, 0.80)
-	corridor_fill.omni_range = 14.0
-	corridor_fill.light_energy = 1.1
+	corridor_fill.light_color = Color(0.92, 0.89, 0.84)
+	corridor_fill.omni_range = 16.0
+	corridor_fill.light_energy = 1.95
 	corridor_fill.shadow_enabled = false
 	scene_root.add_child(corridor_fill)
-	corridor_fill.global_position = Vector3(43.2, base_y + 2.35, 4.11)
+	corridor_fill.global_position = Vector3(43.4, base_y + 2.45, 4.11)
+
+	var sky_moon := DirectionalLight3D.new()
+	sky_moon.name = "ForestEndingSkyDir"
+	sky_moon.light_color = Color(0.74, 0.85, 1.0)
+	sky_moon.light_energy = 1.05
+	sky_moon.shadow_enabled = false
+	sky_moon.rotation_degrees = Vector3(-38.0, -32.0, 0.0)
+	scene_root.add_child(sky_moon)
 
 	var moon_spot := SpotLight3D.new()
 	moon_spot.name = "ForestEndingMoonSpot"
-	moon_spot.light_color = Color(0.76, 0.88, 1.0)
-	moon_spot.light_energy = 12.0
-	moon_spot.spot_range = 42.0
-	moon_spot.spot_angle = 65.0
+	moon_spot.light_color = Color(0.78, 0.90, 1.0)
+	moon_spot.light_energy = 24.0
+	moon_spot.spot_range = 55.0
+	moon_spot.spot_angle = 78.0
 	moon_spot.shadow_enabled = false
 	scene_root.add_child(moon_spot)
-	moon_spot.global_position = Vector3(52.5, base_y + 8.0, 5.2)
-	moon_spot.look_at(Vector3(52.0, base_y, 4.11), Vector3.UP)
+	moon_spot.global_position = Vector3(56.0, base_y + 11.5, 6.0)
+	moon_spot.look_at(Vector3(56.5, base_y + 0.5, 4.11), Vector3.UP)
+
+	var path_fill := OmniLight3D.new()
+	path_fill.name = "ForestPathFill"
+	path_fill.light_color = Color(0.78, 0.88, 1.0)
+	path_fill.omni_range = 28.0
+	path_fill.light_energy = 5.2
+	path_fill.shadow_enabled = false
+	scene_root.add_child(path_fill)
+	path_fill.global_position = Vector3(56.5, base_y + 4.0, 4.11)
 
 	var rev := scene_root.find_child("MonsterRevealCutscene", true, false)
 	if rev:
 		rev.set("has_triggered", true)
 		rev.set_process(false)
 
-	var lock_pos_hover := Vector3(45.66, base_y + 1.32, 4.11)
-	var lock_pos_insert := Vector3(45.78, base_y + 1.32, 4.11)
+	# --- Cahaya kecil di lubang kunci ---------------------------------------
 	var lock_light := OmniLight3D.new()
 	lock_light.name = "ExitKeyholeLight"
 	lock_light.light_color = Color(1.0, 0.84, 0.45)
@@ -252,9 +295,9 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 	lock_light.light_energy = 0.0
 	lock_light.shadow_enabled = false
 	scene_root.add_child(lock_light)
-	lock_light.global_position = Vector3(44.95, base_y + 1.65, 4.65)
+	lock_light.global_position = hole_pos + out_dir * 0.55 + Vector3(0.0, 0.12, 0.0)
 
-	# Lock CameraRig and spawn crisp cutscene camera
+	# --- Kamera sinematik ----------------------------------------------------
 	var rig := scene_root.find_child("CameraRig", true, false)
 	var prev_cam := get_viewport().get_camera_3d()
 	if rig:
@@ -269,16 +312,26 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 	cut_cam.name = "EndingForestCutsceneCam"
 	cut_cam.fov = prev_cam.fov if prev_cam else 52.0
 	scene_root.add_child(cut_cam)
-	cut_cam.global_transform = prev_cam.global_transform if prev_cam else Transform3D(Basis(), Vector3(41.5, base_y + 1.8, 5.8)).looking_at(lock_pos_hover, Vector3.UP)
+	cut_cam.global_transform = prev_cam.global_transform if prev_cam else Transform3D(Basis(), Vector3(43.4, base_y + 1.7, 4.9))
 	cut_cam.make_current()
+	_cut_cam = cut_cam
 
-	# Prepare MainKey starting position behind player's back if hidden/far
+	var vig := scene_root.find_child("VignetteRect", true, false)
+	if vig:
+		vig.set("camera", cut_cam)
+		if "vignette_opacity" in vig:
+			create_tween().tween_property(vig, "vignette_opacity", 0.36, 0.8)
+		if "inner_radius" in vig:
+			create_tween().tween_property(vig, "inner_radius", 0.56, 0.8)
+		if "outer_radius" in vig:
+			create_tween().tween_property(vig, "outer_radius", 1.32, 0.8)
+
 	if is_instance_valid(main_key):
 		main_key.visible = true
 		if main_key.global_position.distance_to(_player.global_position) > 4.0:
 			main_key.global_position = _player.global_position + Vector3(-0.34, 0.92, 0.28)
 
-	# Frame 0: Face player toward east wall & play Idle
+	# ======================= FASE 1: PREP (0.00 - 0.55) =======================
 	_play_anim(anim_player, "Idle", 0.15, 1.0)
 	var face_yaw := PI * 0.5
 	var prep_tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -288,26 +341,35 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 		prep_tw.tween_property(v_node, "rotation:y", face_yaw, 0.40)
 	if b_node:
 		prep_tw.tween_property(b_node, "rotation:y", face_yaw, 0.40)
-
-	var cam_back_xform := Transform3D(Basis(), Vector3(42.85, base_y + 1.55, 5.25)).looking_at(Vector3(45.55, base_y + 1.25, 4.11), Vector3.UP)
+	var cam_back_xform := Transform3D(
+		Basis(), hole_pos + out_dir * 2.90 + Vector3(0.0, 0.34, 0.52)
+	).looking_at(hole_pos + Vector3(0.0, -0.08, 0.0), Vector3.UP)
 	prep_tw.tween_property(cut_cam, "global_transform", cam_back_xform, 0.55)
 	prep_tw.tween_property(cut_cam, "fov", 50.0, 0.55)
 	await prep_tw.finished
 	if not is_inside_tree():
 		return
 
-	# Phase 1: MainKey floats off player's back and flies toward the wall lock
-	var key_target_basis := Basis.from_euler(Vector3(0.0, 0.0, PI * 0.5))
+	# ================== FASE 2: KUNCI MELAYANG (0.55 - 1.60) ==================
+	var lock_pos_hover := hole_pos + out_dir * key_hover_distance
+	var lock_pos_insert := hole_pos + in_dir * key_insert_depth
+	var key_target_basis := Basis.from_euler(Vector3(
+		deg_to_rad(key_insert_euler_deg.x),
+		deg_to_rad(key_insert_euler_deg.y),
+		deg_to_rad(key_insert_euler_deg.z)
+	))
 	var key_target_scale := Vector3(0.00120, 0.00120, 0.00120)
-	var cam_closeup_xform := Transform3D(Basis(), Vector3(44.85, base_y + 1.46, 5.12)).looking_at(Vector3(45.76, base_y + 1.32, 4.11), Vector3.UP)
+	var cam_closeup_xform := Transform3D(
+		Basis(), hole_pos + out_dir * 1.15 + Vector3(0.0, 0.10, 0.44)
+	).looking_at(hole_pos, Vector3.UP)
 
 	if am:
 		am.play_sfx(am.SFX_KEY_PICKUP, -4.0)
 
 	var fly_tw := create_tween().set_parallel(true)
-	fly_tw.tween_property(cut_cam, "global_transform", cam_closeup_xform, 1.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	fly_tw.tween_property(cut_cam, "fov", 42.0, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	fly_tw.tween_property(lock_light, "light_energy", 0.35, 0.9)
+	fly_tw.tween_property(cut_cam, "global_transform", cam_closeup_xform, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	fly_tw.tween_property(cut_cam, "fov", 42.0, 1.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fly_tw.tween_property(lock_light, "light_energy", 0.40, 0.90)
 
 	if is_instance_valid(main_key):
 		var start_key_pos := main_key.global_position
@@ -330,11 +392,11 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 	if not is_inside_tree():
 		return
 
-	# Phase 2: Key inserts into the wall and twists 180 deg in the keyhole
+	# ================= FASE 3: MASUK LUBANG (1.60 - 1.95) =====================
 	var insert_tw := create_tween().set_parallel(true)
 	if is_instance_valid(main_key):
-		insert_tw.tween_property(main_key, "global_position", lock_pos_insert, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	insert_tw.tween_property(lock_light, "light_energy", 0.45, 0.32)
+		insert_tw.tween_property(main_key, "global_position", lock_pos_insert, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	insert_tw.tween_property(lock_light, "light_energy", 0.50, 0.35)
 	await insert_tw.finished
 	if not is_inside_tree():
 		return
@@ -342,61 +404,80 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 	if am:
 		am.play_sfx_3d(am.SFX_CLOCK_MUTER, lock_pos_insert, 0.0, 18.0)
 
+	# =================== FASE 4: DIPUTAR (1.95 - 2.70) =======================
 	var turn_tw := create_tween().set_parallel(true)
 	if is_instance_valid(main_key):
 		turn_tw.tween_method(func(angle_rad: float) -> void:
 			if not is_instance_valid(main_key):
 				return
-			var spun_basis := Basis(Vector3.RIGHT, angle_rad) * key_target_basis
+			var spun_basis := Basis(in_dir, angle_rad) * key_target_basis
 			main_key.global_transform = Transform3D(spun_basis.scaled(key_target_scale), lock_pos_insert)
-		, 0.0, PI, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	turn_tw.tween_property(lock_light, "light_energy", 0.65, 0.72)
+		, 0.0, PI, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	turn_tw.tween_property(lock_light, "light_energy", 0.75, 0.75)
 	await turn_tw.finished
 	if not is_inside_tree():
 		return
 
+	# ============= FASE 5: UNLOCK + KUNCI MEMUDAR (2.70 - 3.90) ==============
 	if am:
 		am.play_sfx(am.SFX_UI_UNLOCK, -2.0)
 		am.play_sfx(am.SFX_PORTAL_SOLVED, -4.0)
-	await get_tree().create_timer(0.28).timeout
+	await get_tree().create_timer(0.60).timeout
 	if not is_inside_tree():
 		return
 
-	# Phase 3: Key dissolves & East Wall splits open revealing the night forest outside
 	if is_instance_valid(main_key):
 		var key_out := create_tween().set_parallel(true)
-		key_out.tween_property(main_key, "scale", Vector3(0.00001, 0.00001, 0.00001), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		key_out.tween_property(lock_light, "light_energy", 0.0, 0.45)
+		key_out.tween_property(main_key, "scale", Vector3(0.00001, 0.00001, 0.00001), 0.60).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		key_out.tween_property(main_key, "global_position", lock_pos_insert + in_dir * 0.05, 0.60)
+		key_out.tween_property(lock_light, "light_energy", 0.0, 0.60)
 		key_out.chain().tween_callback(func() -> void:
 			if is_instance_valid(main_key):
 				main_key.visible = false
 		)
+	_spawn_keyhole_spark(scene_root, lock_pos_insert, out_dir)
 
-	var cam_reveal_xform := Transform3D(Basis(), Vector3(42.90, base_y + 1.55, 5.05)).looking_at(Vector3(50.5, base_y + 1.45, 4.11), Vector3.UP)
+	# ================= FASE 6: TEMBOK BELAH (3.90 - 5.50) ====================
+	var cam_reveal_xform := Transform3D(
+		Basis(), hole_pos + out_dir * 2.60 + Vector3(0.0, 0.30, 0.95)
+	).looking_at(Vector3(hole_pos.x + 6.0, base_y + 1.30, 4.11), Vector3.UP)
 	var split_cam_tw := create_tween().set_parallel(true)
 	split_cam_tw.tween_property(cut_cam, "global_transform", cam_reveal_xform, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	split_cam_tw.tween_property(cut_cam, "fov", 54.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
+	var we := scene_root.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we and we.environment:
+		var forest_env_tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		forest_env_tw.tween_property(we.environment, "ambient_light_energy", 0.85, 1.8)
+		forest_env_tw.tween_property(we.environment, "ambient_light_color", Color(0.48, 0.56, 0.70), 1.8)
+		forest_env_tw.tween_property(we.environment, "fog_depth_begin", 14.0, 1.8)
+		forest_env_tw.tween_property(we.environment, "fog_depth_end", 62.0, 1.8)
+		forest_env_tw.tween_property(we.environment, "fog_density", 0.008, 1.8)
+		forest_env_tw.tween_property(we.environment, "adjustment_brightness", 1.24, 1.8)
+
 	animate_wall_split(maxf(split_duration, 1.65))
-	await get_tree().create_timer(1.85).timeout
+	await get_tree().create_timer(1.60).timeout
 	if not is_inside_tree():
 		return
 
-	# Phase 4: Player walks out through the split wall into the night forest
+	# ================== FASE 7: JALAN KE HUTAN (5.50 - 10.70) ================
 	_play_anim(anim_player, "Walk", 0.2, 0.88)
-	var walk_dur := 2.75
-	var cam_forest_follow := Transform3D(Basis(), Vector3(48.35, base_y + 1.48, 5.25)).looking_at(Vector3(52.4, base_y + 1.15, 4.05), Vector3.UP)
+	var walk_dur := 5.20
+	var cam_walk_end := Transform3D(
+		Basis(), walk_end_pos + out_dir * 3.10 + Vector3(0.0, 0.95, 0.65)
+	).looking_at(walk_end_pos + Vector3(2.0, 0.90, 0.0), Vector3.UP)
 	var walk_tw := create_tween().set_parallel(true)
 	walk_tw.tween_property(_player, "global_position", walk_end_pos, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if v_node and v_node != _player:
 		walk_tw.tween_property(v_node, "global_position", walk_end_pos, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	walk_tw.tween_property(cut_cam, "global_transform", cam_forest_follow, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if b_node:
+		walk_tw.tween_property(b_node, "rotation:y", face_yaw, 0.60)
+	walk_tw.tween_property(cut_cam, "global_transform", cam_walk_end, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	walk_tw.tween_property(cut_cam, "fov", 52.0, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-	# Play subtle forest gravel footsteps while walking out
 	if am:
-		for step_i in 5:
-			get_tree().create_timer(0.32 + float(step_i) * 0.48).timeout.connect(func() -> void:
+		for step_i in 10:
+			get_tree().create_timer(0.30 + float(step_i) * 0.50).timeout.connect(func() -> void:
 				if is_instance_valid(am) and is_inside_tree():
 					am.play_sfx(am.SFX_STEP_DIRT, -9.0, randf_range(0.94, 1.06))
 			)
@@ -405,42 +486,272 @@ func _run_forest_ending_cutscene(main_key: Node3D) -> void:
 	if not is_inside_tree():
 		return
 
+	# ================== FASE 8: KEHENINGAN (10.70 - 12.20) ===================
 	_play_anim(anim_player, "Idle", 0.28, 1.0)
-	await get_tree().create_timer(0.35).timeout
-	if not is_inside_tree():
-		return
-
-	# Phase 5: Camera tilts up toward the night sky, followed by a blinding white fade-out
-	var fade_layer := CanvasLayer.new()
-	fade_layer.name = "EndingWhiteFadeLayer"
-	fade_layer.layer = 120
-	var fade_rect := ColorRect.new()
-	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fade_rect.color = Color(1.0, 1.0, 1.0, 1.0)
-	fade_rect.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	fade_layer.add_child(fade_rect)
-	scene_root.add_child(fade_layer)
-
-	var sky_cam_xform := Transform3D(Basis(), Vector3(50.65, base_y + 1.05, 4.78)).looking_at(Vector3(53.4, base_y + 11.8, 2.2), Vector3.UP)
-	var sky_tw := create_tween().set_parallel(true)
-	sky_tw.tween_property(cut_cam, "global_transform", sky_cam_xform, 1.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	sky_tw.tween_property(cut_cam, "fov", 65.0, 1.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	sky_tw.tween_property(fade_rect, "modulate:a", 1.0, 1.35).set_delay(0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	if am:
-		sky_tw.tween_callback(func() -> void:
-			am.stop_ambience(1.4)
-			am.stop_bgm(1.4)
-		).set_delay(0.55)
+		am.stop_ambience(1.2)
+		am.stop_bgm(1.2)
+		am.play_sfx_3d(am.SFX_ERASER_DRONE, walk_end_pos + Vector3(9.0, 0.0, 0.0), -2.0, 30.0)
+	if is_instance_valid(moon_spot):
+		create_tween().tween_property(moon_spot, "light_energy", 13.0, 1.50).set_trans(Tween.TRANS_SINE)
+	if is_instance_valid(sky_moon):
+		create_tween().tween_property(sky_moon, "light_energy", 0.72, 1.50).set_trans(Tween.TRANS_SINE)
+	if is_instance_valid(path_fill):
+		create_tween().tween_property(path_fill, "light_energy", 3.0, 1.50).set_trans(Tween.TRANS_SINE)
 
-	await sky_tw.finished
+	await get_tree().create_timer(1.50).timeout
 	if not is_inside_tree():
 		return
-	await get_tree().create_timer(0.38).timeout
+
+	# ============= FASE 9: MONSTER MUNCUL (12.20 - 13.70) ====================
+	var eraser := scene_root.find_child("TheEraser", true, false) as Node3D
+	var ambush_pos := walk_end_pos + Vector3(9.2, 0.0, 0.9)
+	var monster_spot := SpotLight3D.new()
+	monster_spot.name = "MonsterRevealSpot"
+	monster_spot.light_color = Color(1.0, 0.90, 0.85)
+	monster_spot.light_energy = 28.0
+	monster_spot.spot_range = 28.0
+	monster_spot.spot_angle = 52.0
+	monster_spot.shadow_enabled = false
+	scene_root.add_child(monster_spot)
+	monster_spot.global_position = _player.global_position + Vector3(-1.5, 3.8, 1.8)
+	monster_spot.look_at(ambush_pos + Vector3(0.0, 1.8, 0.0), Vector3.UP)
+
+	var monster_fill := OmniLight3D.new()
+	monster_fill.name = "MonsterRevealFill"
+	monster_fill.light_color = Color(0.95, 0.88, 0.86)
+	monster_fill.omni_range = 14.0
+	monster_fill.light_energy = 6.5
+	monster_fill.shadow_enabled = false
+	scene_root.add_child(monster_fill)
+	monster_fill.global_position = ambush_pos + out_dir * 2.2 + Vector3(0.0, 2.2, 0.0)
+	if eraser:
+		eraser.visible = true
+		eraser.set_physics_process(true)
+		eraser.set_process(true)
+		eraser.global_position = ambush_pos
+		if eraser.has_method("enter_cutscene_mode"):
+			eraser.call("enter_cutscene_mode", _player.global_position)
+	if am:
+		am.play_sfx_3d(am.SFX_ERASER_EXPOSE_HIT, ambush_pos, 2.0, 28.0)
+
+	var reveal_target := (eraser.global_position if eraser else ambush_pos) + Vector3(0.0, 2.10, 0.0)
+	var reveal_cam_xform := Transform3D(
+		Basis(), _player.global_position + out_dir * 1.50 + Vector3(0.0, 0.85, 0.75)
+	).looking_at(reveal_target, Vector3.UP)
+	var reveal_tw := create_tween().set_parallel(true)
+	reveal_tw.tween_property(cut_cam, "global_transform", reveal_cam_xform, 1.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	reveal_tw.tween_property(cut_cam, "fov", 40.0, 1.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await reveal_tw.finished
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(0.25).timeout
+	if not is_inside_tree():
+		return
+
+	# ============== FASE 10: JUMPSCARE (13.70 - 15.90) =======================
+	if eraser and eraser.has_method("play_ending_jumpscare"):
+		eraser.call("play_ending_jumpscare", _player, _start_ending_fall)
+	else:
+		_start_ending_fall()
+
+
+## Titik lubang kunci diambil dari mesh door_knob asli, jadi kunci selalu masuk
+## ke lubangnya walau prop dipindah-pindah di editor.
+func _resolve_keyhole_anchor(scene_root: Node) -> Dictionary:
+	var fallback := Vector3(45.545, 1.62, 4.06)
+	var normal := Vector3.LEFT
+	var player_pos := _player.global_position if _player else Vector3(43.5, 0.0, 4.11)
+	var keyhole := scene_root.get_node_or_null(keyhole_node_path) as Node3D
+	if keyhole == null:
+		keyhole = scene_root.get_node_or_null("Map_Static/Sketchfab_Scene2") as Node3D
+	if keyhole == null:
+		return {"pos": fallback, "normal": normal}
+
+	var box := AABB()
+	var has_box := false
+	for child in keyhole.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var world_box: AABB = mi.global_transform * mi.mesh.get_aabb()
+		box = world_box if not has_box else box.merge(world_box)
+		has_box = true
+
+	# Titik masuk = pusat knob (lubang kunci sebenarnya), bukan pusat pelat.
+	var anchor := fallback
+	var knob := keyhole.find_child("knob", true, false) as Node3D
+	if knob:
+		anchor = knob.global_position
+	elif has_box:
+		anchor = box.get_center()
+
+	if has_box:
+		# Pelat kunci itu tipis: sumbu dengan tebal terkecil = normal dinding.
+		if box.size.x <= box.size.z:
+			normal = Vector3.LEFT if anchor.x > player_pos.x else Vector3.RIGHT
+		else:
+			normal = Vector3.FORWARD if anchor.z > player_pos.z else Vector3.BACK
+
+	return {"pos": anchor + keyhole_anchor_offset, "normal": normal}
+
+
+## Percikan kecil saat kunci larut di dalam lubang.
+func _spawn_keyhole_spark(scene_root: Node, at: Vector3, out_dir: Vector3) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var spark := GPUParticles3D.new()
+	spark.one_shot = true
+	spark.explosiveness = 0.9
+	spark.amount = 18
+	spark.lifetime = 0.7
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = out_dir
+	pm.spread = 38.0
+	pm.initial_velocity_min = 0.4
+	pm.initial_velocity_max = 1.3
+	pm.gravity = Vector3(0.0, -0.9, 0.0)
+	spark.process_material = pm
+	var sm := SphereMesh.new()
+	sm.radius = 0.012
+	sm.height = 0.024
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.88, 0.55, 0.9)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.82, 0.42)
+	sm.material = mat
+	spark.draw_pass_1 = sm
+	scene_root.add_child(spark)
+	spark.global_position = at
+	spark.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(func() -> void:
+		if is_instance_valid(spark):
+			spark.queue_free()
+	)
+
+
+## Fase jatuh: dipanggil dari callback blackout TheEraser.
+func _start_ending_fall() -> void:
+	if _ending_started or not is_inside_tree():
+		return
+	_ending_started = true
+	var scene_root := get_tree().current_scene
+	if scene_root == null:
+		return
+
+	var am: AudioManagerClass = get_node_or_null("/root/AudioManager") as AudioManagerClass
+	var anim_player := _get_player_animation_player(_player)
+	var v_node: Node3D = (_player.get("visual_node") as Node3D) if _player else null
+
+	# 1. Lantai hutan dimatikan -> pemain benar-benar jatuh menembus jalan
+	if is_instance_valid(_walkway):
+		_walkway.queue_free()
+		_walkway = null
+
+	# 2. Kamera sinematik kembali aktif (jumpscare cam sudah dibuang)
+	if is_instance_valid(_cut_cam):
+		_cut_cam.make_current()
+		var vig := scene_root.find_child("VignetteRect", true, false)
+		if vig:
+			vig.set("camera", _cut_cam)
+			if "vignette_opacity" in vig:
+				vig.set("vignette_opacity", 0.40)
+
+	# 3. Kelopak mata membuka celah: pemain sadar sedang jatuh
+	_peek_through_eyelids(scene_root)
+
+	# 4. Jatuh ke bawah; kamera ikut turun lebih lambat
+	_play_anim(anim_player, "Fall", 0.12, 1.0)
+	var fall_dur := 1.85
+	var v_from := v_node.global_position if v_node else Vector3.ZERO
+	var fall_tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if _player:
+		fall_tw.tween_property(_player, "global_position", _player.global_position + Vector3(0.0, -FALL_DEPTH, 0.0), fall_dur)
+	if v_node:
+		fall_tw.tween_property(v_node, "global_position", v_from + Vector3(0.0, -FALL_DEPTH, 0.0), fall_dur)
+	if is_instance_valid(_cut_cam):
+		fall_tw.tween_property(_cut_cam, "global_position", _cut_cam.global_position + Vector3(0.0, -FALL_DEPTH * 0.80, 0.0), fall_dur)
+		fall_tw.tween_property(_cut_cam, "fov", 66.0, fall_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		fall_tw.tween_property(_cut_cam, "rotation_degrees:z", 14.0, fall_dur)
+
+	# 5. Garis angin + grade abu
+	_create_wind_overlay(scene_root)
+	var ash := _create_ash_overlay(scene_root)
+	_ash_rect = ash
+	var env := scene_root.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if env and env.environment:
+		var grade := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		grade.tween_property(env.environment, "adjustment_saturation", 0.05, 1.60).set_delay(0.25)
+		grade.tween_property(env.environment, "adjustment_contrast", 1.18, 1.60).set_delay(0.25)
+		grade.tween_property(env.environment, "adjustment_brightness", 0.72, 1.60).set_delay(0.25)
+	if ash:
+		var ash_tw := create_tween()
+		ash_tw.tween_property(ash, "color:a", 1.0, 1.55).set_delay(0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+	# 6. Musik ingatan naik, nyambung ke credits (play_bgm tidak restart)
+	if am:
+		am.stop_ambience(0.6)
+		am.play_bgm(am.BGM_REMEMBERED, 2.2, -10.5)
+
+	await fall_tw.finished
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(0.85).timeout
 	if not is_inside_tree():
 		return
 
 	get_tree().call_deferred("change_scene_to_file", ENDING_CREDITS_SCENE_PATH)
+
+
+func _peek_through_eyelids(scene_root: Node) -> void:
+	var layer := scene_root.find_child("ConsciousnessLayer", true, false)
+	if layer == null:
+		return
+	var top := layer.get_node_or_null("TopEyelid") as ColorRect
+	var bot := layer.get_node_or_null("BottomEyelid") as ColorRect
+	if top == null or bot == null:
+		return
+	var slit := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	slit.tween_property(top, "anchor_bottom", 0.36, 0.50)
+	slit.tween_property(bot, "anchor_top", 0.44, 0.50)
+	var open_tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	open_tw.tween_property(top, "anchor_bottom", 0.05, 1.10).set_delay(0.45)
+	open_tw.tween_property(bot, "anchor_top", 0.95, 1.10).set_delay(0.45)
+
+
+func _create_wind_overlay(scene_root: Node) -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "EndingFallOverlay"
+	layer.layer = 70
+	scene_root.add_child(layer)
+	var streaks := WIND_STREAKS_SCRIPT.new() as Control
+	if streaks == null:
+		return
+	streaks.name = "EndingWindStreaks"
+	streaks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(streaks)
+	streaks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	streaks.set("streak_speed", 1500.0)
+	streaks.set("streak_spawn_rate", 26.0)
+	streaks.set("streak_color", Color(0.86, 0.87, 0.90, 0.30))
+	streaks.set("streak_area_min_x", 0.0)
+	streaks.set("streak_area_width", 4000.0)
+
+
+func _create_ash_overlay(scene_root: Node) -> ColorRect:
+	var layer := CanvasLayer.new()
+	layer.name = "EndingAshLayer"
+	layer.layer = 95
+	scene_root.add_child(layer)
+	var rect := ColorRect.new()
+	rect.name = "EndingAshRect"
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.color = Color(ASH_COLOR.r, ASH_COLOR.g, ASH_COLOR.b, 0.0)
+	layer.add_child(rect)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return rect
 
 
 func _get_player_animation_player(char_player: CharacterBody3D) -> AnimationPlayer:

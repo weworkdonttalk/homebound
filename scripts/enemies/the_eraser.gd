@@ -1086,14 +1086,19 @@ func trigger_trap_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callabl
 	_active_jumpscare_cam = jumpscare_cam
 	_jumpscare_elapsed = 0.0
 	_jumpscare_active = true
+	if jumpscare_face_light == null or not is_instance_valid(jumpscare_face_light):
+		var fl := OmniLight3D.new()
+		fl.name = "JumpscareFaceLight"
+		add_child(fl)
+		jumpscare_face_light = fl
 	_update_jumpscare_frame(0.0)
 	jumpscare_cam.current = true
 
 	if jumpscare_face_light:
-		jumpscare_face_light.light_color = Color(0.95, 0.92, 0.88)
-		jumpscare_face_light.omni_range = 4.0
+		jumpscare_face_light.light_color = Color(1.0, 0.96, 0.92)
+		jumpscare_face_light.omni_range = 8.0
 		jumpscare_face_light.shadow_enabled = false
-		jumpscare_face_light.light_energy = 6.5
+		jumpscare_face_light.light_energy = 14.5
 
 	var post_state := _spike_horror_overlay()
 	_play_jumpscare_stinger()
@@ -1129,6 +1134,9 @@ func trigger_trap_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callabl
 		rig_cam.rotation_degrees.z = 7.0
 	if is_instance_valid(jumpscare_cam):
 		jumpscare_cam.queue_free()
+	var old_rim := get_node_or_null("EndingJumpscareRim")
+	if old_rim:
+		old_rim.queue_free()
 
 	await get_tree().create_timer(blackout_hold_duration).timeout
 	if not is_inside_tree():
@@ -1161,6 +1169,109 @@ func trigger_trap_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callabl
 
 	_set_player_locked(hit_player, false)
 	_is_hit_sequence_active = false
+
+
+## Jumpscare khusus ending Chapter 3: hanya Tahap 1 (3D jumpscare) + Tahap 2
+## (kelopak mata menutup), lalu berhenti dan memanggil callback. Tidak ada
+## wake-up / knockback / reset, karena setelah blackout pemain jatuh ke credits.
+func play_ending_jumpscare(hit_player: CharacterBody3D, on_blackout_cb: Callable = Callable()) -> void:
+	if _is_hit_sequence_active or hit_player == null or not is_instance_valid(hit_player):
+		return
+	_is_hit_sequence_active = true
+	_resolve_consciousness_eyelids()
+	if hit_player.has_method("force_exit_hiding"):
+		hit_player.call("force_exit_hiding")
+	_was_player_hidden = false
+	_spotted_player_hiding = false
+	_set_player_locked(hit_player, true)
+	velocity = Vector3.ZERO
+	if nav_agent and nav_agent.avoidance_enabled:
+		nav_agent.set_velocity(Vector3.ZERO)
+
+	_face_point(hit_player.global_position, 1.0, 1.0)
+	_change_state(State.STUNNED)
+	if anim_tree and not anim_tree.active:
+		anim_tree.active = true
+	if _playback == null and anim_tree:
+		_playback = anim_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _playback:
+		_playback.start(&"Attack")
+
+	visible = true
+	var jumpscare_cam := Camera3D.new()
+	jumpscare_cam.name = "EndingJumpscareCam"
+	jumpscare_cam.fov = 56.0
+	jumpscare_cam.near = 0.05
+	add_child(jumpscare_cam)
+
+	_active_jumpscare_cam = jumpscare_cam
+	_jumpscare_elapsed = 0.0
+	_jumpscare_active = true
+	if jumpscare_face_light == null or not is_instance_valid(jumpscare_face_light):
+		var fl := OmniLight3D.new()
+		fl.name = "JumpscareFaceLight"
+		add_child(fl)
+		jumpscare_face_light = fl
+	_update_jumpscare_frame(0.0)
+	jumpscare_cam.current = true
+
+	if jumpscare_face_light:
+		jumpscare_face_light.light_color = Color(1.0, 0.96, 0.92)
+		jumpscare_face_light.omni_range = 8.0
+		jumpscare_face_light.shadow_enabled = false
+		jumpscare_face_light.light_energy = 14.5
+
+	_spike_horror_overlay()
+	var sc_root := get_tree().current_scene if get_tree() else null
+	var vig_r := sc_root.find_child("VignetteRect", true, false) if sc_root else null
+	if vig_r:
+		vig_r.set("camera", jumpscare_cam)
+		if "inner_radius" in vig_r:
+			vig_r.set("inner_radius", 0.52)
+		if "outer_radius" in vig_r:
+			vig_r.set("outer_radius", 1.28)
+		if "vignette_opacity" in vig_r:
+			vig_r.set("vignette_opacity", 0.58)
+	var rim_light := OmniLight3D.new()
+	rim_light.name = "EndingJumpscareRim"
+	rim_light.light_color = Color(0.85, 0.90, 1.0)
+	rim_light.omni_range = 7.5
+	rim_light.light_energy = 10.5
+	rim_light.shadow_enabled = false
+	add_child(rim_light)
+	rim_light.global_position = _get_monster_head_world_pos() - _get_monster_face_forward() * 0.95 + Vector3(0.0, 0.65, 0.0)
+	_play_jumpscare_stinger()
+
+	await get_tree().create_timer(jumpscare_duration * 0.5).timeout
+	if not is_inside_tree():
+		return
+	if _jumpscare_active and _playback:
+		_playback.start(&"Attack")
+	await get_tree().create_timer(jumpscare_duration * 0.5).timeout
+	if not is_inside_tree():
+		return
+
+	_animate_eyelids(0.0, 0.52, 0.48, 1.0, blackout_close_duration, Tween.TRANS_CUBIC, Tween.EASE_IN)
+	await get_tree().create_timer(blackout_close_duration).timeout
+	if not is_inside_tree():
+		return
+
+	_jumpscare_active = false
+	_active_jumpscare_cam = null
+	if jumpscare_face_light:
+		jumpscare_face_light.light_energy = 0.0
+	if visual_model:
+		visual_model.rotation = Vector3.ZERO
+	if _playback:
+		_playback.start(&"Idle")
+	if is_instance_valid(jumpscare_cam):
+		jumpscare_cam.queue_free()
+	var old_rim := get_node_or_null("EndingJumpscareRim")
+	if old_rim:
+		old_rim.queue_free()
+
+	if on_blackout_cb.is_valid():
+		on_blackout_cb.call()
 
 
 func _run_integrated_hit_sequence(hit_player: CharacterBody3D) -> void:
@@ -1207,14 +1318,19 @@ func _run_integrated_hit_sequence(hit_player: CharacterBody3D) -> void:
 	_active_jumpscare_cam = jumpscare_cam
 	_jumpscare_elapsed = 0.0
 	_jumpscare_active = true
+	if jumpscare_face_light == null or not is_instance_valid(jumpscare_face_light):
+		var fl := OmniLight3D.new()
+		fl.name = "JumpscareFaceLight"
+		add_child(fl)
+		jumpscare_face_light = fl
 	_update_jumpscare_frame(0.0)
 	jumpscare_cam.current = true
 
 	if jumpscare_face_light:
-		jumpscare_face_light.light_color = Color(0.95, 0.92, 0.88)
-		jumpscare_face_light.omni_range = 4.0
+		jumpscare_face_light.light_color = Color(1.0, 0.96, 0.92)
+		jumpscare_face_light.omni_range = 8.0
 		jumpscare_face_light.shadow_enabled = false
-		jumpscare_face_light.light_energy = 6.5
+		jumpscare_face_light.light_energy = 14.5
 
 	var post_state := _spike_horror_overlay()
 	_play_jumpscare_stinger()
@@ -1270,6 +1386,9 @@ func _run_integrated_hit_sequence(hit_player: CharacterBody3D) -> void:
 		rig_cam.rotation_degrees.z = 9.0
 	if is_instance_valid(jumpscare_cam):
 		jumpscare_cam.queue_free()
+	var old_rim := get_node_or_null("EndingJumpscareRim")
+	if old_rim:
+		old_rim.queue_free()
 
 	await get_tree().create_timer(blackout_hold_duration).timeout
 	if not is_inside_tree():
@@ -1334,7 +1453,7 @@ func _update_jumpscare_frame(delta: float) -> void:
 
 	if jumpscare_face_light:
 		jumpscare_face_light.global_position = cam_pos.lerp(head_pos, 0.25) + Vector3(0.0, 0.08, 0.0)
-		jumpscare_face_light.light_energy = randf_range(5.8, 7.2)
+		jumpscare_face_light.light_energy = randf_range(19.0, 24.0)
 
 	if visual_model:
 		visual_model.rotation_degrees = Vector3(randf_range(-2.5, 2.5), randf_range(-5.0, 5.0), randf_range(-3.0, 3.0))

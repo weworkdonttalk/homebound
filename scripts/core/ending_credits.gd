@@ -1,6 +1,6 @@
 extends Control
 
-## EndingCredits — White fade-in from Chapter 3 forest escape, displays the
+## EndingCredits — Ash fade-in from Chapter 3 forest escape, displays the
 ## falling main-menu character descending from top to bottom while credits
 ## scroll smoothly upward, then returns to Main Menu.
 
@@ -18,6 +18,10 @@ const ROLE_COLOR := Color("aeb1b5")
 const NAME_COLOR := Color("f0f0f0")
 const MUTED_COLOR := Color("888b90")
 
+## Warna abu yang sama dengan grade jatuh di ending Chapter 3.
+const INTRO_ASH_COLOR := Color(0.72, 0.70, 0.66)
+const INTRO_ASH_FADE_SEC := 1.4
+
 var _backdrop: Control = null
 var _char_node: Node3D = null
 var _env_node: Node3D = null
@@ -28,7 +32,7 @@ var _env_base_rot: Vector3 = Vector3.ZERO
 
 var _credits_clip: Control = null
 var _credits_vbox: VBoxContainer = null
-var _white_overlay: ColorRect = null
+var _ash_overlay: ColorRect = null
 var _skip_label: Label = null
 
 var _elapsed: float = 0.0
@@ -47,7 +51,7 @@ func _ready() -> void:
 
 	_setup_falling_backdrop()
 	_build_credits_overlay()
-	_setup_white_fade_in()
+	_setup_ash_fade_in()
 	_play_ending_music()
 
 	resized.connect(_update_layout)
@@ -220,14 +224,15 @@ func _build_credits_overlay() -> void:
 	_update_layout()
 
 
-func _setup_white_fade_in() -> void:
-	_white_overlay = ColorRect.new()
-	_white_overlay.name = "WhiteFadeOverlay"
-	_white_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_white_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_white_overlay.color = Color(1.0, 1.0, 1.0, 1.0)
-	_white_overlay.modulate.a = 1.0
-	add_child(_white_overlay)
+func _setup_ash_fade_in() -> void:
+	# Abu-abu, bukan putih: melanjutkan grade ash dari fase jatuh Chapter 3.
+	_ash_overlay = ColorRect.new()
+	_ash_overlay.name = "AshFadeOverlay"
+	_ash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ash_overlay.color = INTRO_ASH_COLOR
+	_ash_overlay.modulate.a = 1.0
+	add_child(_ash_overlay)
 
 
 func _play_ending_music() -> void:
@@ -275,8 +280,8 @@ func _begin_sequence() -> void:
 
 	# 1. White fade-in + falling character descending from top of screen
 	var intro_tw := create_tween().set_parallel(true)
-	if _white_overlay:
-		intro_tw.tween_property(_white_overlay, "modulate:a", 0.0, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if _ash_overlay:
+		intro_tw.tween_property(_ash_overlay, "modulate:a", 0.0, INTRO_ASH_FADE_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if _skip_label:
 		intro_tw.tween_property(_skip_label, "modulate:a", 1.0, 0.9).set_delay(2.0)
 
